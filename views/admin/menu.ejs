@@ -1,0 +1,42 @@
+<%- include("../partials/header") %>
+
+<section class="section">
+  <div class="admin-tabs">
+    <a href="/admin" class="btn btn-outline btn-sm">Analytics</a>
+    <a href="/admin/orders" class="btn btn-outline btn-sm">Kitchen Board</a>
+    <a href="/admin/handover" class="btn btn-outline btn-sm">Worker Handover (OTP)</a>
+    <a href="/admin/menu" class="btn btn-green btn-sm">Menu &amp; Pricing</a>
+  </div>
+
+  <div class="section-header">
+    <div>
+      <h1>Menu &amp; Availability</h1>
+      <p style="margin:4px 0 0; color:var(--muted);">Toggle dishes in or out of stock live in PostgreSQL.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <% items.forEach(item => { %>
+      <div class="list-row">
+        <div>
+          <strong><%= item.name %></strong>
+          <p style="margin:2px 0 0; font-size:0.84rem; color:var(--muted);">
+            <%= item.category_name %> &bull; <%= formatNaira(item.price_kobo) %>
+          </p>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px;">
+          <span class="badge <%= item.is_available ? 'badge-green' : 'badge-red' %>">
+            <%= item.is_available ? 'Available' : 'Sold out' %>
+          </span>
+          <form action="/admin/menu/<%= item.id %>/toggle" method="POST" style="margin:0;">
+            <button type="submit" class="btn btn-outline btn-sm">
+              <%= item.is_available ? 'Mark Sold Out' : 'Enable' %>
+            </button>
+          </form>
+        </div>
+      </div>
+    <% }) %>
+  </div>
+</section>
+
+<%- include("../partials/footer") %>

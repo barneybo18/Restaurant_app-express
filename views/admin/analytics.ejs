@@ -1,0 +1,60 @@
+<%- include("../partials/header") %>
+
+<section class="section">
+  <div class="admin-tabs">
+    <a href="/admin" class="btn btn-green btn-sm">Analytics</a>
+    <a href="/admin/orders" class="btn btn-outline btn-sm">Kitchen Board</a>
+    <a href="/admin/handover" class="btn btn-outline btn-sm">Worker Handover (OTP)</a>
+    <% if (user && user.role === 'admin') { %>
+      <a href="/admin/menu" class="btn btn-outline btn-sm">Menu &amp; Pricing</a>
+    <% } %>
+  </div>
+
+  <div class="section-header">
+    <div>
+      <p style="margin:0; font-size:0.78rem; font-weight:800; color:var(--green-700); text-transform:uppercase;">Admin Console</p>
+      <h1>Overview &amp; Analytics</h1>
+    </div>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="card">
+      <p style="margin:0; font-size:0.8rem; color:var(--muted); font-weight:700; text-transform:uppercase;">Confirmed Revenue</p>
+      <p class="kpi-value"><%= formatNaira(Number(stats.revenue_kobo || 0)) %></p>
+    </div>
+    <div class="card">
+      <p style="margin:0; font-size:0.8rem; color:var(--muted); font-weight:700; text-transform:uppercase;">Paid Orders</p>
+      <p class="kpi-value"><%= stats.paid_orders || 0 %></p>
+    </div>
+    <div class="card">
+      <p style="margin:0; font-size:0.8rem; color:var(--muted); font-weight:700; text-transform:uppercase;">Active in Kitchen</p>
+      <p class="kpi-value"><%= stats.active_orders || 0 %></p>
+    </div>
+    <div class="card">
+      <p style="margin:0; font-size:0.8rem; color:var(--muted); font-weight:700; text-transform:uppercase;">OTP Handovers</p>
+      <p class="kpi-value"><%= stats.verified_handovers || 0 %></p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 style="margin:0 0 12px;">Recent Paid Orders</h2>
+    <% if (recentOrders.length === 0) { %>
+      <p style="color:var(--muted);">No paid orders yet.</p>
+    <% } else { %>
+      <% recentOrders.forEach(o => { %>
+        <div class="list-row">
+          <div>
+            <strong><%= o.number %></strong>
+            <span class="badge badge-yellow" style="margin-left:6px;"><%= o.status.replaceAll("_", " ") %></span>
+            <p style="margin:2px 0 0; font-size:0.84rem; color:var(--muted); text-transform:capitalize;">
+              <%= o.guest_name %> &bull; <%= o.fulfilment.replace("_", " ") %>
+            </p>
+          </div>
+          <strong class="price"><%= formatNaira(o.total_kobo) %></strong>
+        </div>
+      <% }) %>
+    <% } %>
+  </div>
+</section>
+
+<%- include("../partials/footer") %>

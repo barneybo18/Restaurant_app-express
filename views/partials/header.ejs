@@ -1,33 +1,53 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-NG">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#fffceb" />
   <title><%= title %> | <%= brandName %></title>
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
   <header class="site-header">
-    <div class="container nav-row">
-      <a href="/" class="brand">
-        <span class="top">FILL</span>
-        <span class="bottom">ur belly</span>
+    <div class="container nav-grid">
+      <a href="/" class="logo-stack" aria-label="Fill ur belly">
+        <span class="logo-top">
+          <span>FI</span>
+          <svg class="logo-tongue" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M9 5C9 3.343 10.343 2 12 2H17C18.657 2 20 3.343 20 5V17.5C20 22 22.8 24.4 27.8 23.6C32.5 22.8 36.2 21.8 39.2 24.2C42.2 26.6 42.4 31.4 39.4 35.1C35.8 39.6 28.8 41.8 21.5 41.5C13.5 41.1 9 35.8 9 27.2V5Z" fill="url(#tongueGradH)"/>
+            <path d="M14.5 7.5V22.5C14.5 28.5 17.8 32.8 24.5 32.8C28.8 32.8 32.5 31.4 35.2 29.2" stroke="#8C1D1B" stroke-width="2.4" stroke-linecap="round" opacity="0.5"/>
+            <path d="M27.5 27.2C31.2 26.4 34.4 26.6 36.2 28.1" stroke="#FFE0DC" stroke-width="2.3" stroke-linecap="round" opacity="0.88"/>
+            <ellipse cx="22.2" cy="36.2" rx="2.6" ry="1.2" fill="#FFD1CB" opacity="0.55"/>
+            <defs>
+              <linearGradient id="tongueGradH" x1="12" y1="2" x2="38" y2="40" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#F05252"/>
+                <stop offset="55%" stop-color="#DF2E2E"/>
+                <stop offset="100%" stop-color="#B91C1C"/>
+              </linearGradient>
+            </defs>
+          </svg>
+          <span>L</span>
+        </span>
+        <span class="logo-bottom">ur belly</span>
       </a>
 
-      <nav class="nav-links" aria-label="Main navigation">
+      <nav class="nav-center" aria-label="Primary navigation">
         <a href="/" class="<%= currentPath === '/' ? 'active' : '' %>">Home</a>
         <a href="/menu" class="<%= currentPath.startsWith('/menu') ? 'active' : '' %>">Menu</a>
         <% if (user) { %>
           <a href="/account" class="<%= currentPath === '/account' ? 'active' : '' %>">My Orders</a>
         <% } %>
         <% if (user && (user.role === 'staff' || user.role === 'admin')) { %>
-          <a href="/admin/orders" class="<%= currentPath.startsWith('/admin') ? 'active' : '' %>">Kitchen &amp; Admin</a>
+          <a href="/admin" class="<%= currentPath.startsWith('/admin') ? 'active' : '' %>">Admin</a>
         <% } %>
       </nav>
 
       <div class="nav-actions">
-        <a href="/cart" class="btn btn-outline btn-sm">
-          Cart (<%= cartCount %>)
+        <a href="/cart" class="icon-btn" aria-label="Cart">
+          <span>Bag</span>
+          <% if (cartCount > 0) { %>
+            <span class="cart-pill-count"><%= cartCount %></span>
+          <% } %>
         </a>
         <% if (user) { %>
           <form action="/logout" method="POST" style="margin:0;">
@@ -36,7 +56,7 @@
         <% } else { %>
           <a href="/login" class="btn btn-outline btn-sm">Sign In</a>
         <% } %>
-        <a href="/menu" class="btn btn-primary btn-sm">Order Now</a>
+        <a href="/menu" class="btn btn-primary btn-sm" style="display:inline-flex;">Order now</a>
       </div>
     </div>
   </header>

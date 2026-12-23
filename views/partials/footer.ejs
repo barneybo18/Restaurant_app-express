@@ -1,15 +1,37 @@
   </main>
 
   <footer class="site-footer">
-    <div class="container" style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:16px;">
+    <div class="container" style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:24px;">
       <div>
-        <strong style="font-size:1.1rem; color:#facc15;">Fill ur belly</strong>
-        <p style="margin:6px 0 0; opacity:0.85;">Authentic Nigerian meals — freshly cooked &amp; delivered fast.</p>
+        <span class="logo-stack" aria-label="Fill ur belly">
+          <span class="logo-top light">
+            <span>FI</span>
+            <svg class="logo-tongue" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M9 5C9 3.343 10.343 2 12 2H17C18.657 2 20 3.343 20 5V17.5C20 22 22.8 24.4 27.8 23.6C32.5 22.8 36.2 21.8 39.2 24.2C42.2 26.6 42.4 31.4 39.4 35.1C35.8 39.6 28.8 41.8 21.5 41.5C13.5 41.1 9 35.8 9 27.2V5Z" fill="#DF2E2E"/>
+            </svg>
+            <span>L</span>
+          </span>
+          <span class="logo-bottom light">ur belly</span>
+        </span>
+        <p style="margin:10px 0 0; opacity:0.85; max-width:340px;">
+          Fresh Nigerian staples, swallows, soups, suya &amp; chilled drinks delivered fast with OTP handover security.
+        </p>
       </div>
-      <div style="opacity:0.85;">
-        Built with Node.js, Express.js &amp; EJS &bull; PostgreSQL &bull; Flutterwave
+      <div style="opacity:0.85; font-size:0.86rem;">
+        <p style="margin:0 0 6px; font-weight:700; color:#f8c90d;">Node.js &bull; Express.js &bull; EJS</p>
+        <p style="margin:0;">PostgreSQL (Neon) &bull; Flutterwave v3</p>
       </div>
     </div>
   </footer>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="mobile-nav" aria-label="Mobile navigation">
+    <a href="/" class="<%= currentPath === '/' ? 'active' : '' %>">Home</a>
+    <a href="/menu" class="<%= currentPath.startsWith('/menu') ? 'active' : '' %>">Menu</a>
+    <a href="/cart" class="<%= currentPath.startsWith('/cart') ? 'active' : '' %>">Cart (<%= cartCount %>)</a>
+    <a href="<%= user ? '/account' : '/login' %>" class="<%= currentPath === '/account' || currentPath === '/login' ? 'active' : '' %>"><%= user ? 'Orders' : 'Sign In' %></a>
+  </nav>
+
+  <script src="/app.js"></script>
 </body>
 </html>

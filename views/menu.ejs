@@ -1,23 +1,38 @@
 <%- include("partials/header") %>
 
 <section class="section">
-  <div class="section-header">
-    <div>
-      <h1>All Nigerian Dishes</h1>
-      <p style="margin:4px 0 0; color:var(--muted);">Showing <%= items.length %> of <%= total %> dishes</p>
+  <% if (promos && promos.length > 0) { %>
+    <div class="promo-carousel reveal">
+      <% promos.forEach((promo, idx) => { %>
+        <div class="promo-slide <%= idx === 0 ? 'active' : '' %>">
+          <div>
+            <% if (promo.badge) { %>
+              <span class="badge badge-dark"><%= promo.badge %></span>
+            <% } %>
+            <h2><%= promo.title %></h2>
+            <% if (promo.subtitle) { %>
+              <p style="margin:0 0 14px; font-size:0.95rem;"><%= promo.subtitle %></p>
+            <% } %>
+            <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+              <a href="<%= promo.cta_href || '/menu' %>" class="btn btn-green btn-sm"><%= promo.cta_label || 'Explore' %> &rarr;</a>
+              <div class="dots">
+                <% promos.forEach((_, dIdx) => { %>
+                  <button type="button" class="dot <%= dIdx === idx ? 'active' : '' %>" data-promo-dot aria-label="Promo <%= dIdx + 1 %>"></button>
+                <% }) %>
+              </div>
+            </div>
+          </div>
+          <% if (promo.image_url) { %>
+            <img src="<%= promo.image_url %>" alt="<%= promo.title %>" />
+          <% } %>
+        </div>
+      <% }) %>
     </div>
-    <form class="search-bar" action="/menu" method="GET">
-      <% if (activeCategory) { %>
-        <input type="hidden" name="category" value="<%= activeCategory %>" />
-      <% } %>
-      <input type="text" name="q" value="<%= q %>" placeholder="Search jollof, suya, egusi..." />
-      <button type="submit" class="btn btn-green">Search</button>
-    </form>
-  </div>
+  <% } %>
 
   <div class="menu-layout">
-    <aside class="card" style="height:fit-content;">
-      <p style="margin:0 0 10px; font-size:0.75rem; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:0.05em;">Categories</p>
+    <aside class="card cat-sidebar">
+      <p style="margin:0 0 10px; font-size:0.74rem; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:0.06em;">Categories</p>
       <ul class="cat-list">
         <li>
           <a href="/menu" class="<%= !activeCategory ? 'active' : '' %>">
@@ -27,10 +42,7 @@
         </li>
         <% categories.forEach(cat => { %>
           <li>
-            <a
-              href="/menu?category=<%= encodeURIComponent(cat.slug) %>"
-              class="<%= activeCategory === cat.slug ? 'active' : '' %>"
-            >
+            <a href="/menu?category=<%= encodeURIComponent(cat.slug) %>" class="<%= activeCategory === cat.slug ? 'active' : '' %>">
               <span><%= cat.name %></span>
               <span><%= cat.dish_count %></span>
             </a>
@@ -40,6 +52,21 @@
     </aside>
 
     <div>
+      <div class="section-header">
+        <div>
+          <p style="margin:0; font-size:0.78rem; font-weight:800; color:var(--green-700); text-transform:uppercase;">Menu</p>
+          <h1>All Nigerian Dishes</h1>
+          <p style="margin:2px 0 0; color:var(--muted); font-size:0.9rem;">Showing <%= items.length %> of <%= total %> dishes</p>
+        </div>
+        <form class="search-bar" action="/menu" method="GET">
+          <% if (activeCategory) { %>
+            <input type="hidden" name="category" value="<%= activeCategory %>" />
+          <% } %>
+          <input type="text" name="q" value="<%= q %>" placeholder="Search jollof, suya..." />
+          <button type="submit" class="btn btn-green">Go</button>
+        </form>
+      </div>
+
       <% if (items.length === 0) { %>
         <div class="card" style="text-align:center; padding:48px;">
           <h3>No dishes matched your search</h3>
@@ -50,16 +77,19 @@
           <% items.forEach(dish => { %>
             <article class="dish-card">
               <div>
-                <img
-                  class="dish-img"
-                  src="<%= dish.image_url || '/hero/01-the-spread.webp' %>"
-                  alt="<%= dish.name %>"
-                />
-                <h3 class="dish-title"><%= dish.name %></h3>
-                <p class="dish-desc"><%= dish.description %></p>
+                <div class="dish-head">
+                  <h3 class="dish-title"><%= dish.name %></h3>
+                  <span class="spice"><%= '🌶'.repeat(Math.max(0, Math.min(3, Number(dish.spice_level) || 0))) %></span>
+                </div>
+                <a href="/dish/<%= encodeURIComponent(dish.slug) %>">
+                  <img class="dish-img" src="<%= dish.image_url || '/hero/01-the-spread.webp' %>" alt="<%= dish.name %>" />
+                </a>
+                <p class="dish-combo">
+                  <%= dish.comboLabels.length > 0 ? 'With ' + dish.comboLabels.join(' · ') : dish.category_name %>
+                </p>
               </div>
               <div class="dish-footer">
-                <span class="price"><%= formatNaira(dish.price_kobo) %></span>
+                <span class="price"><%= formatNaira(dish.comboPriceKobo) %></span>
                 <a href="/dish/<%= encodeURIComponent(dish.slug) %>" class="btn btn-primary btn-sm">Customize</a>
               </div>
             </article>

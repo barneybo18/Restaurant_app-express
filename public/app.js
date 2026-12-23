@@ -1,0 +1,103 @@
+// Fill ur belly — Vanilla JS Carousels & Scroll Reveals
+(function () {
+  // 1. Hero Carousel
+  const heroSlides = Array.from(document.querySelectorAll(".hero-slide"))
+  if (heroSlides.length > 1) {
+    let heroIdx = 0
+    setInterval(() => {
+      heroSlides[heroIdx].classList.remove("active")
+      heroIdx = (heroIdx + 1) % heroSlides.length
+      heroSlides[heroIdx].classList.add("active")
+    }, 5200)
+  }
+
+  // 2. Top Pick Carousel (arrows, dots, touch swipe)
+  const tpContainer = document.querySelector("[data-top-pick]")
+  if (tpContainer) {
+    const slides = Array.from(tpContainer.querySelectorAll(".top-pick-slide"))
+    const dots = Array.from(tpContainer.querySelectorAll("[data-tp-dot]"))
+    const titleEl = tpContainer.querySelector("[data-tp-title]")
+    const descEl = tpContainer.querySelector("[data-tp-desc]")
+    const comboEl = tpContainer.querySelector("[data-tp-combo]")
+    const priceEl = tpContainer.querySelector("[data-tp-price]")
+    const detailLink = tpContainer.querySelector("[data-tp-details]")
+    const itemIdInput = tpContainer.querySelector("[data-tp-item-id]")
+    const optsContainer = tpContainer.querySelector("[data-tp-options]")
+    const prevBtn = tpContainer.querySelector("[data-tp-prev]")
+    const nextBtn = tpContainer.querySelector("[data-tp-next]")
+
+    let idx = 0
+    function show(n) {
+      idx = (n + slides.length) % slides.length
+      slides.forEach((s, i) => s.classList.toggle("active", i === idx))
+      dots.forEach((d, i) => d.classList.toggle("active", i === idx))
+      const active = slides[idx]
+      if (!active) return
+      if (titleEl) titleEl.textContent = active.dataset.name || ""
+      if (descEl) descEl.textContent = active.dataset.desc || ""
+      if (comboEl) comboEl.textContent = active.dataset.combo ? `Combo: ${active.dataset.combo}` : ""
+      if (priceEl) priceEl.textContent = active.dataset.price || ""
+      if (detailLink) detailLink.setAttribute("href", `/dish/${active.dataset.slug || ""}`)
+      if (itemIdInput) itemIdInput.value = active.dataset.id || ""
+      if (optsContainer) {
+        optsContainer.innerHTML = ""
+        const optIds = (active.dataset.optIds || "").split(",").filter(Boolean)
+        optIds.forEach((oid) => {
+          const inp = document.createElement("input")
+          inp.type = "hidden"
+          inp.name = "optionIds"
+          inp.value = oid
+          optsContainer.appendChild(inp)
+        })
+      }
+    }
+
+    if (prevBtn) prevBtn.addEventListener("click", () => show(idx - 1))
+    if (nextBtn) nextBtn.addEventListener("click", () => show(idx + 1))
+    dots.forEach((d, i) => d.addEventListener("click", () => show(i)))
+
+    let touchStartX = 0
+    tpContainer.addEventListener("touchstart", (e) => {
+      touchStartX = e.changedTouches[0].screenX
+    }, { passive: true })
+    tpContainer.addEventListener("touchend", (e) => {
+      const diff = e.changedTouches[0].screenX - touchStartX
+      if (Math.abs(diff) > 45) show(diff < 0 ? idx + 1 : idx - 1)
+    }, { passive: true })
+
+    if (slides.length > 0) show(0)
+  }
+
+  // 3. Promo Banner Carousel
+  const promoSlides = Array.from(document.querySelectorAll(".promo-slide"))
+  const promoDots = Array.from(document.querySelectorAll("[data-promo-dot]"))
+  if (promoSlides.length > 1) {
+    let pIdx = 0
+    function showPromo(n) {
+      pIdx = (n + promoSlides.length) % promoSlides.length
+      promoSlides.forEach((s, i) => s.classList.toggle("active", i === pIdx))
+      promoDots.forEach((d, i) => d.classList.toggle("active", i === pIdx))
+    }
+    promoDots.forEach((d, i) => d.addEventListener("click", () => showPromo(i)))
+    setInterval(() => showPromo(pIdx + 1), 5000)
+  }
+
+  // 4. One-shot IntersectionObserver scroll reveals
+  const reveals = Array.from(document.querySelectorAll(".reveal"))
+  if ("IntersectionObserver" in window && reveals.length > 0) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("in-view")
+            io.unobserve(entry.target)
+          }
+        })
+      },
+      { threshold: 0.12 }
+    )
+    reveals.forEach((el) => io.observe(el))
+  } else {
+    reveals.forEach((el) => el.classList.add("in-view"))
+  }
+})()

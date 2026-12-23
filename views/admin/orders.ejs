@@ -2,8 +2,12 @@
 
 <section class="section">
   <div class="admin-tabs">
+    <a href="/admin" class="btn btn-outline btn-sm">Analytics</a>
     <a href="/admin/orders" class="btn btn-green btn-sm">Kitchen Board</a>
     <a href="/admin/handover" class="btn btn-outline btn-sm">Worker Handover (OTP)</a>
+    <% if (user && user.role === 'admin') { %>
+      <a href="/admin/menu" class="btn btn-outline btn-sm">Menu &amp; Pricing</a>
+    <% } %>
   </div>
 
   <div class="section-header">

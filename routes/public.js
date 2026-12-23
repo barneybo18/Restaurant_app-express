@@ -3,6 +3,86 @@ const { sql } = require("../lib/db")
 
 const router = express.Router()
 
+const HERO_SLIDES = [
+  {
+    src: "/hero/01-the-spread.webp",
+    eyebrow: "Authentic Nigerian Kitchen",
+    title: "Smoky, Rich & Made Fresh Daily.",
+    subtitle: "From firewood Jollof to pillowy Pounded Yam and sizzling Suya — delivered hot to your door.",
+  },
+  {
+    src: "/hero/02-rice-and-grains.webp",
+    eyebrow: "Rice & Grains",
+    title: "Party Jollof Done the Right Way.",
+    subtitle: "Rich tomato-pepper reduction, sweet fried plantain, and perfectly spiced proteins.",
+  },
+  {
+    src: "/hero/03-swallows-and-soups.webp",
+    eyebrow: "Swallows & Soups",
+    title: "Smooth Swallows, Hearty Soups.",
+    subtitle: "Egusi, Efo Riro, and Ogbono served steaming with your choice of swallow.",
+  },
+  {
+    src: "/hero/04-grills-and-suya.webp",
+    eyebrow: "From the Grill",
+    title: "Flame-Grilled Suya & Nkwobi.",
+    subtitle: "Dusted in house yaji spice with crisp red onions and fresh utazi.",
+  },
+  {
+    src: "/hero/05-small-chops.webp",
+    eyebrow: "Small Chops",
+    title: "Crispy Classics for Every Table.",
+    subtitle: "Golden puff-puff, meat pies, samosas, and spring rolls made fresh per order.",
+  },
+  {
+    src: "/hero/06-drinks-and-sweets.webp",
+    eyebrow: "Chilled Drinks",
+    title: "Zobo, Chapman & Cool Refreshes.",
+    subtitle: "House-brewed chilled drinks to pair with every spicy bite.",
+  },
+]
+
+async function getDefaultCombos(itemIds) {
+  const map = new Map()
+  if (!itemIds || itemIds.length === 0) return map
+
+  const groups = await sql`
+    SELECT
+      iog.menu_item_id,
+      og.id AS group_id,
+      og.name AS group_name,
+      og.min_select
+    FROM item_option_group iog
+    JOIN option_group og ON og.id = iog.option_group_id
+    WHERE iog.menu_item_id = ANY(${itemIds}::uuid[])
+      AND og.min_select > 0
+    ORDER BY iog.sort_order ASC
+  `
+  const groupIds = [...new Set(groups.map((g) => g.group_id))]
+  if (groupIds.length === 0) return map
+
+  const options = await sql`
+    SELECT id, group_id, name, price_delta_kobo
+    FROM option
+    WHERE group_id = ANY(${groupIds}::uuid[]) AND is_available = true
+    ORDER BY price_delta_kobo ASC, name ASC
+  `
+
+  for (const g of groups) {
+    const picks = options.filter((o) => o.group_id === g.group_id).slice(0, g.min_select)
+    if (picks.length === 0) continue
+    const cur = map.get(g.menu_item_id) || { optionIds: [], labels: [], extraKobo: 0 }
+    for (const p of picks) {
+      cur.optionIds.push(p.id)
+      cur.labels.push(p.name)
+      cur.extraKobo += Number(p.price_delta_kobo) || 0
+    }
+    map.set(g.menu_item_id, cur)
+  }
+
+  return map
+}
+
 // Home page
 router.get("/", async (_req, res, next) => {
   try {
@@ -33,43 +113,66 @@ router.get("/", async (_req, res, next) => {
       JOIN category c ON c.id = m.category_id
       WHERE m.is_available = true AND m.archived_at IS NULL
       ORDER BY m.is_featured DESC, m.sort_order ASC
-      LIMIT 8
+      LIMIT 12
     `
+
+    const combos = await getDefaultCombos(featured.map((d) => d.id))
+    const enriched = featured.map((d) => {
+      const c = combos.get(d.id) || { optionIds: [], labels: [], extraKobo: 0 }
+      return {
+        ...d,
+        comboOptionIds: c.optionIds,
+        comboLabels: c.labels,
+        comboPriceKobo: Number(d.price_kobo) + c.extraKobo,
+      }
+    })
+
+    const topPicks = enriched.slice(0, 5)
 
     res.render("index", {
       title: "Authentic Nigerian Food",
+      heroSlides: HERO_SLIDES,
       categories,
-      featured,
+      topPicks,
+      featured: enriched,
     })
   } catch (err) {
     next(err)
   }
 })
 
-// Menu listing with category filter, search, and pagination
+// Menu listing with Promo Banners, category sidebar, search, and pagination
 router.get("/menu", async (req, res, next) => {
   try {
     const categorySlug = String(req.query.category || "").trim()
     const q = String(req.query.q || "").trim()
     const page = Math.max(1, Number(req.query.page) || 1)
-    const pageSize = 24
+    const pageSize = 30
     const offset = (page - 1) * pageSize
 
-    const categories = await sql`
-      SELECT
-        c.id,
-        c.slug,
-        c.name,
-        COUNT(m.id)::int AS dish_count
-      FROM category c
-      LEFT JOIN menu_item m
-        ON m.category_id = c.id
-        AND m.is_available = true
-        AND m.archived_at IS NULL
-      WHERE c.is_active = true
-      GROUP BY c.id
-      ORDER BY c.sort_order ASC
-    `
+    const [categories, promos] = await Promise.all([
+      sql`
+        SELECT
+          c.id,
+          c.slug,
+          c.name,
+          COUNT(m.id)::int AS dish_count
+        FROM category c
+        LEFT JOIN menu_item m
+          ON m.category_id = c.id
+          AND m.is_available = true
+          AND m.archived_at IS NULL
+        WHERE c.is_active = true
+        GROUP BY c.id
+        ORDER BY c.sort_order ASC
+      `,
+      sql`
+        SELECT id, badge, title, subtitle, cta_label, cta_href, image_url
+        FROM promo_banner
+        WHERE is_active = true
+        ORDER BY sort_order ASC
+      `.catch(() => []),
+    ])
 
     const searchPattern = q ? `%${q}%` : null
 
@@ -87,7 +190,7 @@ router.get("/menu", async (req, res, next) => {
         )
     `
 
-    const items = await sql`
+    const rawItems = await sql`
       SELECT
         m.id,
         m.slug,
@@ -119,9 +222,21 @@ router.get("/menu", async (req, res, next) => {
       OFFSET ${offset}
     `
 
+    const combos = await getDefaultCombos(rawItems.map((d) => d.id))
+    const items = rawItems.map((d) => {
+      const c = combos.get(d.id) || { optionIds: [], labels: [], extraKobo: 0 }
+      return {
+        ...d,
+        comboOptionIds: c.optionIds,
+        comboLabels: c.labels,
+        comboPriceKobo: Number(d.price_kobo) + c.extraKobo,
+      }
+    })
+
     res.render("menu", {
       title: "Menu",
       categories,
+      promos,
       items,
       activeCategory: categorySlug,
       q,

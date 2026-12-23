@@ -8,8 +8,78 @@ const router = express.Router()
 
 router.use(requireStaffOrAdmin)
 
-router.get("/", (_req, res) => {
-  res.redirect("/admin/orders")
+router.get("/", async (_req, res, next) => {
+  try {
+    const [stats] = await sql`
+      SELECT
+        COALESCE(SUM(CASE WHEN status NOT IN ('pending_payment','cancelled','refunded') THEN total_kobo ELSE 0 END), 0)::bigint AS revenue_kobo,
+        COUNT(*) FILTER (WHERE status NOT IN ('pending_payment','cancelled','refunded'))::int AS paid_orders,
+        COUNT(*) FILTER (WHERE status IN ('confirmed','preparing','ready','out_for_delivery'))::int AS active_orders,
+        COUNT(*) FILTER (WHERE handover_verified_at IS NOT NULL)::int AS verified_handovers
+      FROM "order"
+    `
+    const recentOrders = await sql`
+      SELECT number, guest_name, fulfilment, status, total_kobo, placed_at
+      FROM "order"
+      WHERE status <> 'pending_payment'
+      ORDER BY placed_at DESC
+      LIMIT 10
+    `
+    res.render("admin/analytics", {
+      title: "Admin Analytics",
+      stats,
+      recentOrders,
+    })
+  } catch (err) {
+    next(err)
+  }
+})
+
+// Menu & Pricing Management (admin only)
+router.get("/menu", async (req, res, next) => {
+  if (req.session.user.role !== "admin") {
+    return res.status(403).render("error", {
+      title: "Forbidden",
+      statusCode: 403,
+      message: "Only admins can manage menu items and pricing.",
+    })
+  }
+  try {
+    const items = await sql`
+      SELECT m.id, m.name, m.price_kobo, m.is_available, c.name AS category_name
+      FROM menu_item m
+      JOIN category c ON c.id = m.category_id
+      WHERE m.archived_at IS NULL
+      ORDER BY c.sort_order ASC, m.name ASC
+    `
+    res.render("admin/menu", {
+      title: "Menu & Pricing",
+      items,
+    })
+  } catch (err) {
+    next(err)
+  }
+})
+
+router.post("/menu/:id/toggle", async (req, res, next) => {
+  if (req.session.user.role !== "admin") {
+    return res.status(403).render("error", {
+      title: "Forbidden",
+      statusCode: 403,
+      message: "Only admins can modify menu items.",
+    })
+  }
+  try {
+    await sql`
+      UPDATE menu_item
+      SET is_available = NOT is_available, updated_at = now()
+      WHERE id = ${req.params.id}::uuid
+    `
+    req.session.flash = { type: "success", message: "Dish availability updated." }
+    return res.redirect("/admin/menu")
+  } catch (err) {
+    return next(err)
+  }
 })
 
 // Kitchen Board
