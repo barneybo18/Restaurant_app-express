@@ -1,0 +1,124 @@
+<%- include("partials/header") %>
+
+<section class="section">
+  <h1 style="margin:0 0 20px; color:var(--green-deep);">Checkout</h1>
+
+  <% if (error) { %>
+    <div class="flash flash-error" style="margin:0 0 18px;"><%= error %></div>
+  <% } %>
+
+  <form action="/checkout" method="POST" class="two-col">
+    <div style="display:flex; flex-direction:column; gap:18px;">
+      <section class="card">
+        <h2 style="margin:0 0 14px; font-size:1.25rem;">1. Fulfilment Method</h2>
+        <div class="field">
+          <label for="fulfilment">How would you like to receive your order?</label>
+          <select id="fulfilment" name="fulfilment">
+            <option value="pickup">Pickup (Free)</option>
+            <option value="delivery">Delivery</option>
+            <option value="dine_in">Dine-in (Table service)</option>
+          </select>
+        </div>
+
+        <div id="deliveryFields" style="display:none;">
+          <div class="field">
+            <label for="deliveryZoneId">Delivery Zone</label>
+            <select id="deliveryZoneId" name="deliveryZoneId">
+              <% zones.forEach(z => { %>
+                <option value="<%= z.id %>">
+                  <%= z.name %> — <%= formatNaira(z.fee_kobo) %> (~<%= z.eta_minutes %> mins)
+                </option>
+              <% }) %>
+            </select>
+          </div>
+          <div class="field">
+            <label for="line1">Street Address</label>
+            <input id="line1" name="line1" placeholder="No. 14 Crescent Road" />
+          </div>
+          <div class="field">
+            <label for="area">Area / Estate</label>
+            <input id="area" name="area" placeholder="Wuse II" />
+          </div>
+          <div class="field">
+            <label for="landmark">Nearest Landmark (optional)</label>
+            <input id="landmark" name="landmark" placeholder="Opposite the green gate" />
+          </div>
+        </div>
+
+        <div id="dineInFields" style="display:none;">
+          <div class="field">
+            <label for="tableLabel">Table Number</label>
+            <input id="tableLabel" name="tableLabel" placeholder="Table 4" />
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 style="margin:0 0 14px; font-size:1.25rem;">2. Contact Details</h2>
+        <div class="field">
+          <label for="guestName">Full Name</label>
+          <input id="guestName" name="guestName" required value="<%= user ? user.name : '' %>" />
+        </div>
+        <div class="field">
+          <label for="guestEmail">Email Address</label>
+          <input id="guestEmail" name="guestEmail" type="email" required value="<%= user ? user.email : '' %>" />
+        </div>
+        <div class="field">
+          <label for="guestPhone">Phone Number (Nigeria)</label>
+          <input id="guestPhone" name="guestPhone" type="tel" required placeholder="0803 000 0000" value="<%= user && user.phone ? user.phone : '' %>" />
+        </div>
+        <div class="field">
+          <label for="note">Order Note (optional)</label>
+          <input id="note" name="note" placeholder="Extra spicy, call at the gate..." />
+        </div>
+      </section>
+    </div>
+
+    <aside class="card" style="height:fit-content;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h2 style="margin:0; font-size:1.25rem;">3. Review &amp; Pay</h2>
+        <a href="/cart" style="color:var(--green-mid); font-weight:700; font-size:0.86rem;">Edit cart</a>
+      </div>
+
+      <% priced.lines.forEach(line => { %>
+        <div class="list-row" style="font-size:0.9rem;">
+          <div>
+            <strong><%= line.quantity %>x <%= line.name %></strong>
+            <% if (line.optionLabels.length > 0) { %>
+              <p style="margin:2px 0 0; font-size:0.78rem; color:var(--muted);"><%= line.optionLabels.join(" · ") %></p>
+            <% } %>
+          </div>
+          <strong><%= formatNaira(line.lineTotalKobo) %></strong>
+        </div>
+      <% }) %>
+
+      <div class="list-row">
+        <strong>Subtotal</strong>
+        <strong class="price"><%= formatNaira(priced.subtotalKobo) %></strong>
+      </div>
+      <p style="font-size:0.82rem; color:var(--muted); margin:10px 0 16px;">
+        Your cart items stay saved until Flutterwave confirms your payment.
+      </p>
+
+      <button type="submit" class="btn btn-primary" style="width:100%;">
+        Place Order &amp; Continue to Payment
+      </button>
+    </aside>
+  </form>
+</section>
+
+<script>
+  (function () {
+    const sel = document.getElementById("fulfilment");
+    const del = document.getElementById("deliveryFields");
+    const dine = document.getElementById("dineInFields");
+    function toggle() {
+      del.style.display = sel.value === "delivery" ? "block" : "none";
+      dine.style.display = sel.value === "dine_in" ? "block" : "none";
+    }
+    sel.addEventListener("change", toggle);
+    toggle();
+  })();
+</script>
+
+<%- include("partials/footer") %>

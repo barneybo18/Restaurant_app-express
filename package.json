@@ -1,0 +1,20 @@
+{
+  "name": "fill-ur-belly-express",
+  "version": "1.0.0",
+  "description": "Fill ur belly Nigerian Food Restaurant — Node.js, Express.js & EJS ordering platform",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "dotenv": "16.4.7",
+    "ejs": "3.1.10",
+    "express": "4.21.2",
+    "express-session": "1.18.1",
+    "postgres": "3.4.5"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

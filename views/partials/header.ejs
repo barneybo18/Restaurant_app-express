@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= title %> | <%= brandName %></title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-row">
+      <a href="/" class="brand">
+        <span class="top">FILL</span>
+        <span class="bottom">ur belly</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="/" class="<%= currentPath === '/' ? 'active' : '' %>">Home</a>
+        <a href="/menu" class="<%= currentPath.startsWith('/menu') ? 'active' : '' %>">Menu</a>
+        <% if (user) { %>
+          <a href="/account" class="<%= currentPath === '/account' ? 'active' : '' %>">My Orders</a>
+        <% } %>
+        <% if (user && (user.role === 'staff' || user.role === 'admin')) { %>
+          <a href="/admin/orders" class="<%= currentPath.startsWith('/admin') ? 'active' : '' %>">Kitchen &amp; Admin</a>
+        <% } %>
+      </nav>
+
+      <div class="nav-actions">
+        <a href="/cart" class="btn btn-outline btn-sm">
+          Cart (<%= cartCount %>)
+        </a>
+        <% if (user) { %>
+          <form action="/logout" method="POST" style="margin:0;">
+            <button type="submit" class="btn btn-outline btn-sm">Sign Out</button>
+          </form>
+        <% } else { %>
+          <a href="/login" class="btn btn-outline btn-sm">Sign In</a>
+        <% } %>
+        <a href="/menu" class="btn btn-primary btn-sm">Order Now</a>
+      </div>
+    </div>
+  </header>
+
+  <% if (flash) { %>
+    <div class="container">
+      <div class="flash <%= flash.type === 'error' ? 'flash-error' : 'flash-success' %>" role="alert">
+        <%= flash.message %>
+      </div>
+    </div>
+  <% } %>
+
+  <main class="container">

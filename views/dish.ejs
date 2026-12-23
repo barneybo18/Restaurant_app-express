@@ -1,0 +1,92 @@
+<%- include("partials/header") %>
+
+<section class="section">
+  <p style="margin:0 0 16px;">
+    <a href="/menu" style="color:var(--green-mid); font-weight:700;">&larr; Back to Menu</a>
+  </p>
+
+  <div class="dish-detail-layout">
+    <div class="card" style="display:flex; align-items:center; justify-content:center; background:var(--cream-soft); min-height:360px;">
+      <img
+        src="<%= dish.image_url || '/hero/01-the-spread.webp' %>"
+        alt="<%= dish.name %>"
+        style="max-height:320px; object-fit:contain; border-radius:12px;"
+      />
+    </div>
+
+    <div class="card">
+      <span class="badge badge-green"><%= dish.category_name %></span>
+      <h1 style="margin:10px 0 6px; font-size:2rem;"><%= dish.name %></h1>
+      <p style="margin:0 0 14px; color:var(--muted);"><%= dish.description %></p>
+      <p class="price" style="font-size:1.4rem; margin:0 0 18px;" id="livePrice" data-base="<%= dish.price_kobo %>">
+        <%= formatNaira(dish.price_kobo) %>
+      </p>
+
+      <form action="/cart/add" method="POST">
+        <input type="hidden" name="menuItemId" value="<%= dish.id %>" />
+
+        <% optionGroups.forEach(group => { %>
+          <div class="option-group">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <strong><%= group.name %></strong>
+              <span class="badge <%= group.min_select > 0 ? 'badge-yellow' : 'badge-green' %>">
+                <%= group.min_select > 0 ? `Required (min ${group.min_select}${group.max_select > 1 ? ', up to ' + group.max_select : ''})` : `Optional (up to ${group.max_select})` %>
+              </span>
+            </div>
+
+            <% const isRadio = group.max_select === 1; %>
+            <% group.options.forEach((opt, idx) => { %>
+              <div class="option-row">
+                <label>
+                  <input
+                    type="<%= isRadio ? 'radio' : 'checkbox' %>"
+                    name="<%= isRadio ? 'radio_' + group.id : 'optionIds' %>"
+                    value="<%= opt.id %>"
+                    data-delta="<%= opt.price_delta_kobo %>"
+                    class="opt-input"
+                    <%= group.min_select > 0 && idx === 0 ? 'checked required' : '' %>
+                  />
+                  <span><%= opt.name %></span>
+                </label>
+                <span style="font-weight:700; font-size:0.86rem; color:var(--green-mid);">
+                  <%= opt.price_delta_kobo > 0 ? '+' + formatNaira(opt.price_delta_kobo) : 'Included' %>
+                </span>
+              </div>
+            <% }) %>
+          </div>
+        <% }) %>
+
+        <div class="field" style="max-width:160px;">
+          <label for="quantity">Quantity</label>
+          <input id="quantity" type="number" name="quantity" min="1" max="50" value="1" />
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width:100%;">
+          Add to Cart
+        </button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<script>
+  (function () {
+    const priceEl = document.getElementById("livePrice");
+    const qtyEl = document.getElementById("quantity");
+    const base = Number(priceEl.dataset.base) || 0;
+    const fmt = new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN" });
+    function recalc() {
+      let delta = 0;
+      document.querySelectorAll(".opt-input:checked").forEach((el) => {
+        delta += Number(el.dataset.delta) || 0;
+      });
+      const qty = Math.max(1, Number(qtyEl.value) || 1);
+      priceEl.textContent = fmt.format(((base + delta) * qty) / 100);
+    }
+    document.querySelectorAll(".opt-input").forEach((el) => el.addEventListener("change", recalc));
+    qtyEl.addEventListener("input", recalc);
+    recalc();
+  })();
+</script>
+
+<%- include("partials/footer") %>

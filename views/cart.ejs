@@ -1,0 +1,80 @@
+<%- include("partials/header") %>
+
+<section class="section">
+  <div class="section-header">
+    <h1>Your Cart</h1>
+    <a href="/menu" class="btn btn-outline btn-sm">&larr; Continue Shopping</a>
+  </div>
+
+  <% if (priced.lines.length === 0) { %>
+    <div class="card" style="text-align:center; padding:48px;">
+      <h2>Your cart is empty</h2>
+      <p style="color:var(--muted);">Add delicious Nigerian meals from the menu to get started.</p>
+      <a href="/menu" class="btn btn-primary" style="margin-top:12px;">Browse Menu</a>
+    </div>
+  <% } else { %>
+    <div class="two-col">
+      <div class="card">
+        <% priced.lines.forEach(line => { %>
+          <div class="list-row">
+            <div style="display:flex; gap:14px; align-items:center; flex:1; min-width:220px;">
+              <img
+                src="<%= line.imageUrl || '/hero/01-the-spread.webp' %>"
+                alt="<%= line.name %>"
+                style="width:68px; height:68px; object-fit:contain; background:var(--cream-soft); border-radius:10px; padding:6px;"
+              />
+              <div>
+                <a href="/dish/<%= encodeURIComponent(line.slug) %>" style="font-weight:800;"><%= line.name %></a>
+                <% if (line.optionLabels.length > 0) { %>
+                  <p style="margin:2px 0 0; font-size:0.82rem; color:var(--muted);"><%= line.optionLabels.join(" · ") %></p>
+                <% } %>
+                <p class="price" style="margin:4px 0 0; font-size:0.9rem;"><%= formatNaira(line.lineTotalKobo) %></p>
+              </div>
+            </div>
+
+            <div style="display:flex; align-items:center; gap:8px;">
+              <form action="/cart/update" method="POST" style="margin:0;">
+                <input type="hidden" name="lineId" value="<%= line.lineId %>" />
+                <input type="hidden" name="delta" value="-1" />
+                <button type="submit" class="btn btn-outline btn-sm" aria-label="Decrease quantity">&minus;</button>
+              </form>
+              <strong style="min-width:24px; text-align:center;"><%= line.quantity %></strong>
+              <form action="/cart/update" method="POST" style="margin:0;">
+                <input type="hidden" name="lineId" value="<%= line.lineId %>" />
+                <input type="hidden" name="delta" value="1" />
+                <button type="submit" class="btn btn-outline btn-sm" aria-label="Increase quantity">+</button>
+              </form>
+              <form action="/cart/remove" method="POST" style="margin:0;">
+                <input type="hidden" name="lineId" value="<%= line.lineId %>" />
+                <button type="submit" class="btn btn-danger btn-sm">Remove</button>
+              </form>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+
+      <aside class="card" style="height:fit-content;">
+        <h2 style="margin:0 0 14px; font-size:1.3rem;">Order Summary</h2>
+        <div class="list-row">
+          <span style="color:var(--muted);">Subtotal</span>
+          <strong><%= formatNaira(priced.subtotalKobo) %></strong>
+        </div>
+        <p style="font-size:0.84rem; color:var(--muted); margin:12px 0;">
+          Delivery fees are calculated on the server at checkout.
+        </p>
+
+        <% if (priced.errors.length > 0) { %>
+          <div class="flash flash-error" style="margin:0 0 14px;">
+            <%= priced.errors[0] %>
+          </div>
+        <% } %>
+
+        <a href="/checkout" class="btn btn-primary" style="width:100%;">
+          <%= user ? 'Proceed to Checkout' : 'Sign In & Checkout' %>
+        </a>
+      </aside>
+    </div>
+  <% } %>
+</section>
+
+<%- include("partials/footer") %>

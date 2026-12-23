@@ -1,0 +1,60 @@
+<%- include("partials/header") %>
+
+<section class="hero">
+  <img src="/hero/01-the-spread.webp" alt="Authentic Nigerian food spread" />
+  <div class="hero-content">
+    <span class="badge badge-yellow">Fresh Daily</span>
+    <h1>Authentic Nigerian Food, Made to Order.</h1>
+    <p>Smoky party Jollof, rich Egusi &amp; Pounded Yam, sizzling Beef Suya — customize your meal and track it live with OTP handover protection.</p>
+    <div style="display:flex; gap:12px; flex-wrap:wrap;">
+      <a href="/menu" class="btn btn-primary">Explore Menu</a>
+      <% if (!user) { %>
+        <a href="/register" class="btn btn-outline">Create Account</a>
+      <% } else { %>
+        <a href="/account" class="btn btn-outline">View My Orders</a>
+      <% } %>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-header">
+    <h2>Browse by Category</h2>
+    <a href="/menu" class="btn btn-outline btn-sm">View all dishes &rarr;</a>
+  </div>
+  <div style="display:flex; flex-wrap:wrap; gap:10px;">
+    <% categories.forEach(cat => { %>
+      <a href="/menu?category=<%= encodeURIComponent(cat.slug) %>" class="btn btn-outline">
+        <%= cat.name %>
+      </a>
+    <% }) %>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-header">
+    <h2>Popular Dishes</h2>
+  </div>
+  <div class="dish-grid">
+    <% featured.forEach(dish => { %>
+      <article class="dish-card">
+        <div>
+          <img
+            class="dish-img"
+            src="<%= dish.image_url || '/hero/01-the-spread.webp' %>"
+            alt="<%= dish.name %>"
+          />
+          <p class="badge badge-green" style="margin-bottom:6px;"><%= dish.category_name %></p>
+          <h3 class="dish-title"><%= dish.name %></h3>
+          <p class="dish-desc"><%= dish.description %></p>
+        </div>
+        <div class="dish-footer">
+          <span class="price"><%= formatNaira(dish.price_kobo) %></span>
+          <a href="/dish/<%= encodeURIComponent(dish.slug) %>" class="btn btn-primary btn-sm">Order</a>
+        </div>
+      </article>
+    <% }) %>
+  </div>
+</section>
+
+<%- include("partials/footer") %>

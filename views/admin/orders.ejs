@@ -1,0 +1,68 @@
+<%- include("../partials/header") %>
+
+<section class="section">
+  <div class="admin-tabs">
+    <a href="/admin/orders" class="btn btn-green btn-sm">Kitchen Board</a>
+    <a href="/admin/handover" class="btn btn-outline btn-sm">Worker Handover (OTP)</a>
+  </div>
+
+  <div class="section-header">
+    <div>
+      <h1>Kitchen Board</h1>
+      <p style="margin:4px 0 0; color:var(--muted);">Manage active paid orders. Handover completion uses the customer's 6-digit OTP on the Worker Handover tab.</p>
+    </div>
+  </div>
+
+  <% if (orders.length === 0) { %>
+    <div class="card" style="text-align:center; padding:48px;">
+      <h3>No active kitchen orders right now</h3>
+    </div>
+  <% } else { %>
+    <div class="dish-grid" style="grid-template-columns:repeat(auto-fill, minmax(290px, 1fr));">
+      <% orders.forEach(o => { %>
+        <article class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+            <strong style="font-size:1.05rem;"><%= o.number %></strong>
+            <span class="badge badge-yellow"><%= o.status.replaceAll("_", " ") %></span>
+          </div>
+          <p style="margin:0 0 4px; font-weight:700;"><%= o.guest_name %></p>
+          <p style="margin:0 0 8px; font-size:0.85rem; color:var(--muted); text-transform:capitalize;">
+            <%= o.guest_phone %> &bull; <%= o.fulfilment.replace("_", " ") %>
+            <% if (o.table_label) { %> (<%= o.table_label %>)<% } %>
+          </p>
+          <p class="price" style="margin:0 0 14px;"><%= formatNaira(o.total_kobo) %></p>
+
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <% if (o.status === 'confirmed') { %>
+              <form action="/admin/orders/<%= o.id %>/transition" method="POST" style="margin:0;">
+                <input type="hidden" name="toStatus" value="preparing" />
+                <button type="submit" class="btn btn-green btn-sm">Start Cooking</button>
+              </form>
+              <form action="/admin/orders/<%= o.id %>/transition" method="POST" style="margin:0;">
+                <input type="hidden" name="toStatus" value="cancelled" />
+                <button type="submit" class="btn btn-danger btn-sm">Cancel</button>
+              </form>
+            <% } else if (o.status === 'preparing') { %>
+              <form action="/admin/orders/<%= o.id %>/transition" method="POST" style="margin:0;">
+                <input type="hidden" name="toStatus" value="ready" />
+                <button type="submit" class="btn btn-primary btn-sm">Mark Ready</button>
+              </form>
+            <% } else if (o.status === 'ready') { %>
+              <% if (o.fulfilment === 'delivery') { %>
+                <form action="/admin/orders/<%= o.id %>/transition" method="POST" style="margin:0;">
+                  <input type="hidden" name="toStatus" value="out_for_delivery" />
+                  <button type="submit" class="btn btn-green btn-sm">Send Out</button>
+                </form>
+              <% } %>
+              <a href="/admin/handover" class="btn btn-primary btn-sm">Verify OTP Handover</a>
+            <% } else if (o.status === 'out_for_delivery') { %>
+              <a href="/admin/handover" class="btn btn-primary btn-sm">Verify OTP Handover</a>
+            <% } %>
+          </div>
+        </article>
+      <% }) %>
+    </div>
+  <% } %>
+</section>
+
+<%- include("../partials/footer") %>

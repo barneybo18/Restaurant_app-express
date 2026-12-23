@@ -1,0 +1,84 @@
+<%- include("partials/header") %>
+
+<section class="section" style="max-width:860px; margin:0 auto;">
+  <div class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:20px;">
+    <div>
+      <span class="badge badge-green">Order <%= order.number %></span>
+      <h1 style="margin:6px 0 2px; color:var(--green-deep); text-transform:capitalize;">
+        <%= order.status.replaceAll("_", " ") %>
+      </h1>
+      <p style="margin:0; color:var(--muted); text-transform:capitalize;">
+        Fulfilment: <%= order.fulfilment.replace("_", " ") %>
+        <% if (order.table_label) { %> (<%= order.table_label %>)<% } %>
+      </p>
+    </div>
+    <strong class="price" style="font-size:1.5rem;"><%= formatNaira(order.total_kobo) %></strong>
+  </div>
+
+  <% if (order.status === 'pending_payment') { %>
+    <div class="card" style="background:#fef9c3; border-color:#eab308; margin-bottom:20px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px;">
+      <div>
+        <strong style="font-size:1.1rem;">Complete your payment</strong>
+        <p style="margin:4px 0 0; font-size:0.9rem; color:var(--muted);">
+          Your items are still saved in your cart until Flutterwave confirms payment.
+        </p>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <a href="/cart" class="btn btn-outline">Back to Cart</a>
+        <form action="/orders/<%= encodeURIComponent(order.number) %>/pay" method="POST" style="margin:0;">
+          <button type="submit" class="btn btn-green">Pay <%= formatNaira(order.total_kobo) %></button>
+        </form>
+      </div>
+    </div>
+  <% } %>
+
+  <% if (isOwner && order.handover_code && !order.handover_verified_at && ['confirmed','preparing','ready','out_for_delivery'].includes(order.status)) { %>
+    <div class="card" style="background:#fef9c3; border-color:#eab308; margin-bottom:20px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px;">
+      <div>
+        <strong style="text-transform:uppercase; font-size:0.8rem; letter-spacing:0.06em;">Your Meal Handover OTP</strong>
+        <p style="margin:4px 0 0; font-size:0.9rem;">
+          Give this 6-digit code to the staff member or rider <strong>only</strong> when you receive your food.
+        </p>
+      </div>
+      <div class="otp-box"><%= order.handover_code %></div>
+    </div>
+  <% } %>
+
+  <% if (order.handover_verified_at) { %>
+    <div class="flash flash-success" style="margin:0 0 20px;">
+      Handover verified with OTP code. Enjoy your meal!
+    </div>
+  <% } %>
+
+  <div class="card">
+    <h2 style="margin:0 0 12px;">Items Ordered</h2>
+    <% orderItems.forEach(item => { %>
+      <div class="list-row">
+        <div>
+          <strong><%= item.quantity %>x <%= item.name_snapshot %></strong>
+          <% if (item.options.length > 0) { %>
+            <p style="margin:2px 0 0; font-size:0.82rem; color:var(--muted);"><%= item.options.join(" · ") %></p>
+          <% } %>
+        </div>
+        <strong><%= formatNaira(item.line_total_kobo) %></strong>
+      </div>
+    <% }) %>
+
+    <div class="list-row">
+      <span style="color:var(--muted);">Subtotal</span>
+      <span><%= formatNaira(order.subtotal_kobo) %></span>
+    </div>
+    <% if (order.delivery_fee_kobo > 0) { %>
+      <div class="list-row">
+        <span style="color:var(--muted);">Delivery fee</span>
+        <span><%= formatNaira(order.delivery_fee_kobo) %></span>
+      </div>
+    <% } %>
+    <div class="list-row">
+      <strong>Total</strong>
+      <strong class="price"><%= formatNaira(order.total_kobo) %></strong>
+    </div>
+  </div>
+</section>
+
+<%- include("partials/footer") %>

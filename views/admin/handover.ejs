@@ -1,0 +1,82 @@
+<%- include("../partials/header") %>
+
+<section class="section">
+  <div class="admin-tabs">
+    <a href="/admin/orders" class="btn btn-outline btn-sm">Kitchen Board</a>
+    <a href="/admin/handover" class="btn btn-green btn-sm">Worker Handover (OTP)</a>
+  </div>
+
+  <div class="two-col">
+    <div class="card">
+      <h1 style="margin:0 0 6px; font-size:1.6rem; color:var(--green-deep);">Active Orders (<%= orders.length %>)</h1>
+      <p style="margin:0 0 16px; color:var(--muted); font-size:0.9rem;">
+        Click an order to pre-fill its number on the right. Customer OTP codes are hidden from staff for security.
+      </p>
+
+      <% if (orders.length === 0) { %>
+        <p style="color:var(--muted);">No active orders awaiting handover.</p>
+      <% } else { %>
+        <% orders.forEach(o => { %>
+          <div class="list-row">
+            <div>
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <strong><%= o.number %></strong>
+                <span class="badge badge-yellow"><%= o.status.replaceAll("_", " ") %></span>
+              </div>
+              <p style="margin:2px 0 0; font-size:0.84rem; color:var(--muted); text-transform:capitalize;">
+                <%= o.guest_name %> &bull; <%= o.guest_phone %> &bull; <%= o.fulfilment.replace("_", " ") %>
+              </p>
+            </div>
+            <button
+              type="button"
+              class="btn btn-outline btn-sm select-order-btn"
+              data-number="<%= o.number %>"
+            >Select</button>
+          </div>
+        <% }) %>
+      <% } %>
+    </div>
+
+    <aside class="card" style="height:fit-content;">
+      <h2 style="margin:0 0 6px; color:var(--green-deep);">Verify Meal Handover</h2>
+      <p style="margin:0 0 16px; font-size:0.9rem; color:var(--muted);">
+        Ask the customer for the 6-digit OTP shown in their <strong>My Orders</strong> page.
+      </p>
+
+      <form action="/admin/handover/verify" method="POST">
+        <div class="field">
+          <label for="orderNumber">Order Number</label>
+          <input id="orderNumber" name="orderNumber" required placeholder="NK-261223-1234" style="text-transform:uppercase; font-weight:700;" />
+        </div>
+        <div class="field">
+          <label for="code">6-Digit Customer OTP</label>
+          <input
+            id="code"
+            name="code"
+            required
+            inputmode="numeric"
+            pattern="\d{6}"
+            maxlength="6"
+            placeholder="000000"
+            style="text-align:center; font-size:1.5rem; font-weight:900; letter-spacing:0.3em;"
+          />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">
+          Confirm Handover
+        </button>
+      </form>
+    </aside>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll(".select-order-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const input = document.getElementById("orderNumber");
+      input.value = btn.dataset.number || "";
+      document.getElementById("code").focus();
+    });
+  });
+</script>
+
+<%- include("../partials/footer") %>

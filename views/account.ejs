@@ -1,0 +1,56 @@
+<%- include("partials/header") %>
+
+<section class="section">
+  <div class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px; margin-bottom:24px;">
+    <div>
+      <span class="badge badge-green">Account &bull; <%= user.role %></span>
+      <h1 style="margin:6px 0 2px; color:var(--green-deep);"><%= user.name %></h1>
+      <p style="margin:0; color:var(--muted);"><%= user.email %></p>
+    </div>
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <% if (user.role === 'staff' || user.role === 'admin') { %>
+        <a href="/admin/orders" class="btn btn-green">Kitchen Board</a>
+        <a href="/admin/handover" class="btn btn-primary">Worker Handover</a>
+      <% } %>
+      <a href="/menu" class="btn btn-outline">Order Again</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 style="margin:0 0 12px; color:var(--green-deep);">My Orders</h2>
+    <% if (orders.length === 0) { %>
+      <p style="color:var(--muted);">No paid orders yet. Unpaid orders stay in your cart until payment is confirmed.</p>
+      <a href="/menu" class="btn btn-primary" style="margin-top:8px;">Browse Menu</a>
+    <% } else { %>
+      <% orders.forEach(o => { %>
+        <% const showOtp = o.handover_code && !o.handover_verified_at && ['confirmed','preparing','ready','out_for_delivery'].includes(o.status); %>
+        <div class="list-row">
+          <div>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <strong><%= o.number %></strong>
+              <span class="badge <%= o.status === 'cancelled' || o.status === 'refunded' ? 'badge-red' : 'badge-green' %>">
+                <%= o.status.replaceAll("_", " ") %>
+              </span>
+              <% if (showOtp) { %>
+                <span class="badge badge-dark">OTP: <%= o.handover_code %></span>
+              <% } %>
+              <% if (o.handover_verified_at) { %>
+                <span class="badge badge-green">Handover Verified</span>
+              <% } %>
+            </div>
+            <p style="margin:4px 0 0; font-size:0.84rem; color:var(--muted); text-transform:capitalize;">
+              <%= o.fulfilment.replace("_", " ") %>
+              <% if (showOtp) { %> &bull; Share this 6-digit code only when receiving your meal.<% } %>
+            </p>
+          </div>
+          <div style="display:flex; align-items:center; gap:14px;">
+            <strong class="price"><%= formatNaira(o.total_kobo) %></strong>
+            <a href="/order/<%= encodeURIComponent(o.number) %>" class="btn btn-outline btn-sm">View Order</a>
+          </div>
+        </div>
+      <% }) %>
+    <% } %>
+  </div>
+</section>
+
+<%- include("partials/footer") %>
