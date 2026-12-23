@@ -1,8 +1,15 @@
 <%- include("partials/header") %>
+<%
+  const _heroSlides = typeof heroSlides !== "undefined" ? heroSlides : [];
+  const _categories = typeof categories !== "undefined" ? categories : [];
+  const _topPicks = typeof topPicks !== "undefined" ? topPicks : [];
+  const _featured = typeof featured !== "undefined" ? featured : [];
+  const _testimonials = typeof testimonials !== "undefined" ? testimonials : [];
+%>
 
-<!-- Full-Width Hero Carousel -->
+<!-- 1. Hero Carousel -->
 <section class="hero-shell" aria-label="Featured dishes showcase">
-  <% heroSlides.forEach((slide, idx) => { %>
+  <% _heroSlides.forEach((slide, idx) => { %>
     <div class="hero-slide <%= idx === 0 ? 'active' : '' %>">
       <img src="<%= slide.src %>" alt="<%= slide.title %>" />
       <div class="hero-scrim">
@@ -12,41 +19,67 @@
       </div>
     </div>
   <% }) %>
-  <a href="#top-pick" class="hero-scroll-cue">Scroll to explore &darr;</a>
+  <a href="#dish-kinds" class="hero-scroll-cue">Scroll to explore &darr;</a>
 </section>
 
-<!-- Our Top Pick Carousel -->
-<% if (topPicks.length > 0) { %>
-  <section id="top-pick" class="section reveal">
+<!-- 2. Dish Kinds (circular cutouts horizontal scroller) -->
+<section id="dish-kinds" class="band band-sun-100 reveal">
+  <div class="section-header">
+    <div>
+      <p class="eyebrow">Categories</p>
+      <h2>Dish <span class="script-accent">kinds</span></h2>
+    </div>
+    <div style="display:flex; gap:8px;">
+      <button type="button" class="circle-arrow" data-kinds-prev aria-label="Scroll categories left">&lsaquo;</button>
+      <button type="button" class="circle-arrow" data-kinds-next aria-label="Scroll categories right">&rsaquo;</button>
+    </div>
+  </div>
+
+  <div class="kinds-scroller" data-kinds-scroller>
+    <% _categories.forEach(cat => { %>
+      <a href="/menu?category=<%= encodeURIComponent(cat.slug) %>" class="kind-tile">
+        <div class="kind-circle">
+          <img src="<%= cat.previewImg || '/dishes/topdown/jollof-rice.webp' %>" alt="<%= cat.name %>" />
+        </div>
+        <p class="kind-name"><%= cat.name %></p>
+        <p class="kind-count"><%= cat.item_count || 0 %> <%= (cat.item_count === 1) ? 'dish' : 'dishes' %></p>
+      </a>
+    <% }) %>
+  </div>
+</section>
+
+<!-- 3. Our Top Pick Carousel -->
+<% if (_topPicks.length > 0) { %>
+  <section id="top-pick" class="band reveal">
     <div class="top-pick-card" data-top-pick>
       <div class="top-pick-top">
         <div class="top-pick-meta">
           <p class="top-pick-eyebrow">Our top pick</p>
-          <h2 data-tp-title style="margin:2px 0 6px; font-size:clamp(1.6rem, 3vw, 2.2rem);"><%= topPicks[0].name %></h2>
-          <p data-tp-desc style="margin:0; color:var(--muted); max-width:560px; font-size:0.95rem;"><%= topPicks[0].description %></p>
+          <h2 data-tp-title style="margin:2px 0 6px; font-size:clamp(1.6rem, 3vw, 2.2rem);"><%= _topPicks[0].name %></h2>
+          <p data-tp-desc style="margin:0; color:var(--muted); max-width:560px; font-size:0.95rem;"><%= _topPicks[0].description %></p>
           <p data-tp-combo style="margin:6px 0 0; font-size:0.82rem; font-weight:700; color:var(--green-700);">
-            <%= topPicks[0].comboLabels.length > 0 ? 'Combo: ' + topPicks[0].comboLabels.join(' · ') : '' %>
+            <%= _topPicks[0].comboLabels && _topPicks[0].comboLabels.length > 0 ? 'Combo: ' + _topPicks[0].comboLabels.join(' · ') : '' %>
           </p>
         </div>
 
         <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
           <button type="button" class="circle-arrow" data-tp-prev aria-label="Previous pick">&lsaquo;</button>
           <button type="button" class="circle-arrow" data-tp-next aria-label="Next pick">&rsaquo;</button>
-          <a href="/dish/<%= encodeURIComponent(topPicks[0].slug) %>" data-tp-details class="btn btn-outline btn-sm" style="color:var(--green-700);">Details &rarr;</a>
+          <a href="/dish/<%= encodeURIComponent(_topPicks[0].slug) %>" data-tp-details class="btn btn-outline btn-sm" style="color:var(--green-700);">Details &rarr;</a>
         </div>
       </div>
 
       <div class="top-pick-stage">
-        <% topPicks.forEach((dish, idx) => { %>
+        <% _topPicks.forEach((dish, idx) => { %>
           <div
             class="top-pick-slide <%= idx === 0 ? 'active' : '' %>"
             data-id="<%= dish.id %>"
             data-slug="<%= dish.slug %>"
             data-name="<%= dish.name %>"
             data-desc="<%= dish.description %>"
-            data-combo="<%= dish.comboLabels.join(' · ') %>"
-            data-price="<%= formatNaira(dish.comboPriceKobo) %>"
-            data-opt-ids="<%= dish.comboOptionIds.join(',') %>"
+            data-combo="<%= (dish.comboLabels || []).join(' · ') %>"
+            data-price="<%= formatNaira(dish.comboPriceKobo || dish.price_kobo) %>"
+            data-opt-ids="<%= (dish.comboOptionIds || []).join(',') %>"
           >
             <img src="<%= dish.image_url || '/hero/01-the-spread.webp' %>" alt="<%= dish.name %>" />
           </div>
@@ -54,21 +87,19 @@
       </div>
 
       <div class="top-pick-bottom">
-        <div style="display:flex; align-items:center; gap:12px;">
-          <strong class="price" data-tp-price style="font-size:1.35rem;"><%= formatNaira(topPicks[0].comboPriceKobo) %></strong>
-        </div>
+        <strong class="price" data-tp-price style="font-size:1.35rem;"><%= formatNaira(_topPicks[0].comboPriceKobo || _topPicks[0].price_kobo) %></strong>
 
         <div class="dots">
-          <% topPicks.forEach((_, idx) => { %>
+          <% _topPicks.forEach((_, idx) => { %>
             <button type="button" class="dot <%= idx === 0 ? 'active' : '' %>" data-tp-dot aria-label="Pick <%= idx + 1 %>"></button>
           <% }) %>
         </div>
 
         <form action="/cart/add" method="POST" style="margin:0;">
-          <input type="hidden" name="menuItemId" data-tp-item-id value="<%= topPicks[0].id %>" />
+          <input type="hidden" name="menuItemId" data-tp-item-id value="<%= _topPicks[0].id %>" />
           <input type="hidden" name="quantity" value="1" />
           <div data-tp-options>
-            <% topPicks[0].comboOptionIds.forEach(oid => { %>
+            <% (_topPicks[0].comboOptionIds || []).forEach(oid => { %>
               <input type="hidden" name="optionIds" value="<%= oid %>" />
             <% }) %>
           </div>
@@ -79,34 +110,62 @@
   </section>
 <% } %>
 
-<!-- Category Chips -->
-<section class="section reveal">
-  <div class="section-header">
-    <h2>Explore Categories</h2>
-    <a href="/menu" class="btn btn-outline btn-sm">Full menu &rarr;</a>
+<!-- 4. How It Works (4-step band matching root HowItWorks) -->
+<section id="how-it-works" class="band band-sun-200 reveal">
+  <div class="how-header">
+    <div>
+      <p class="eyebrow">Simple ordering</p>
+      <h2>How it <span class="script-accent">works</span></h2>
+    </div>
+    <p style="margin:0; color:var(--muted); max-width:520px;">
+      Order multiple Nigerian dishes in under two minutes, with live kitchen updates from confirmation to OTP-verified handover.
+    </p>
   </div>
-  <div style="display:flex; flex-wrap:wrap; gap:10px;">
-    <% categories.forEach(cat => { %>
-      <a href="/menu?category=<%= encodeURIComponent(cat.slug) %>" class="btn btn-outline">
-        <%= cat.name %>
-      </a>
-    <% }) %>
+
+  <div class="steps-grid">
+    <div class="step-card">
+      <span class="step-num">01</span>
+      <h3>Browse</h3>
+      <p>Explore 60 Nigerian dishes across staples, swallows, soups, grills, and chilled drinks.</p>
+    </div>
+    <div class="step-card">
+      <span class="step-num">02</span>
+      <h3>Add to cart</h3>
+      <p>Pick your swallow, protein (up to 6), portion size, and spice level in seconds.</p>
+    </div>
+    <div class="step-card">
+      <span class="step-num">03</span>
+      <h3>Pay</h3>
+      <p>Sign in, choose pickup, delivery, or dine-in, and pay securely with Flutterwave.</p>
+    </div>
+    <div class="step-card">
+      <span class="step-num">04</span>
+      <h3>Track &amp; enjoy</h3>
+      <p>Follow live status updates and share your 6-digit OTP only when your meal arrives hot.</p>
+    </div>
   </div>
 </section>
 
-<!-- Menu Preview Grid with Combo Defaults -->
-<section class="section reveal">
+<!-- 5. Menu Preview with interactive category tabs -->
+<section id="menu-preview" class="band reveal">
   <div class="section-header">
     <div>
-      <p class="font-script" style="margin:0; color:var(--yellow-800); font-size:1.3rem;">Fresh off the stove</p>
-      <h2>Popular Dishes</h2>
+      <p class="eyebrow">Fresh off the stove</p>
+      <h2>Popular <span class="script-accent">dishes</span></h2>
     </div>
-    <a href="/menu" class="btn btn-green btn-sm">See all 60 dishes &rarr;</a>
+    <a href="/menu" class="btn btn-green btn-sm">See full menu &rarr;</a>
   </div>
 
-  <div class="dish-grid">
-    <% featured.forEach(dish => { %>
-      <article class="dish-card">
+  <div class="filter-pills" data-preview-tabs>
+    <button type="button" class="pill active" data-cat-tab="all">All</button>
+    <% _categories.forEach(cat => { %>
+      <button type="button" class="pill" data-cat-tab="<%= cat.slug %>"><%= cat.name %></button>
+    <% }) %>
+  </div>
+
+  <div class="dish-grid" data-preview-grid>
+    <% _featured.forEach(dish => { %>
+      <article class="dish-card" data-dish-cat="<%= dish.category_slug %>">
         <div>
           <div class="dish-head">
             <h3 class="dish-title"><%= dish.name %></h3>
@@ -118,16 +177,16 @@
             <img class="dish-img" src="<%= dish.image_url || '/hero/01-the-spread.webp' %>" alt="<%= dish.name %>" />
           </a>
           <p class="dish-combo">
-            <%= dish.comboLabels.length > 0 ? 'With ' + dish.comboLabels.join(' · ') : dish.category_name %>
+            <%= (dish.comboLabels && dish.comboLabels.length > 0) ? 'With ' + dish.comboLabels.join(' · ') : dish.category_name %>
           </p>
         </div>
 
         <div class="dish-footer">
-          <span class="price"><%= formatNaira(dish.comboPriceKobo) %></span>
+          <span class="price"><%= formatNaira(dish.comboPriceKobo || dish.price_kobo) %></span>
           <form action="/cart/add" method="POST" style="margin:0;">
             <input type="hidden" name="menuItemId" value="<%= dish.id %>" />
             <input type="hidden" name="quantity" value="1" />
-            <% dish.comboOptionIds.forEach(oid => { %>
+            <% (dish.comboOptionIds || []).forEach(oid => { %>
               <input type="hidden" name="optionIds" value="<%= oid %>" />
             <% }) %>
             <button type="submit" class="btn btn-primary btn-sm">Order</button>
@@ -135,6 +194,79 @@
         </div>
       </article>
     <% }) %>
+  </div>
+</section>
+
+<!-- 6. Social Proof (Loved at the table) -->
+<section class="band band-sun-200 reveal">
+  <div style="text-align:center; margin-bottom:26px;">
+    <p class="eyebrow">Guest notes</p>
+    <h2 style="margin:4px 0 0; font-size:clamp(1.8rem, 3.2vw, 2.5rem); color:var(--green-950);">
+      Loved at the <span class="script-accent">table</span>
+    </h2>
+  </div>
+
+  <div class="testimonials-grid">
+    <% _testimonials.forEach(item => { %>
+      <article class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+        <div>
+          <p style="margin:0 0 10px; color:var(--yellow-500); font-size:1.1rem; letter-spacing:2px;" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</p>
+          <blockquote style="margin:0; color:var(--ink); font-size:0.98rem;">
+            &ldquo;<%= item.quote %>&rdquo;
+          </blockquote>
+        </div>
+        <div style="margin-top:18px; padding-top:12px; border-top:1px solid var(--border);">
+          <p style="margin:0; font-family:var(--font-display); font-weight:700; font-size:0.9rem;"><%= item.name %></p>
+          <p style="margin:2px 0 0; font-size:0.78rem; color:var(--muted);"><%= item.note %></p>
+        </div>
+      </article>
+    <% }) %>
+  </div>
+</section>
+
+<!-- 7. Visit & Reserve -->
+<section id="visit" class="band band-sun-100 reveal">
+  <div class="fulfilment-grid">
+    <div class="card">
+      <h3 style="margin:0 0 4px;">Pickup</h3>
+      <p style="margin:0; font-size:0.86rem; color:var(--muted);">Order ahead and collect hot from the counter.</p>
+    </div>
+    <div class="card">
+      <h3 style="margin:0 0 4px;">Delivery</h3>
+      <p style="margin:0; font-size:0.86rem; color:var(--muted);">Tracked riders across Zone A (₦500) &amp; Zone B (₦800).</p>
+    </div>
+    <div class="card">
+      <h3 style="margin:0 0 4px;">Dine-in</h3>
+      <p style="margin:0; font-size:0.86rem; color:var(--muted);">Reserve a table or order straight from your seat.</p>
+    </div>
+  </div>
+
+  <div class="visit-split">
+    <div>
+      <p class="eyebrow">Visit us</p>
+      <h2 style="margin:4px 0 12px; font-size:clamp(1.8rem, 3.2vw, 2.5rem); color:var(--green-950);">
+        Visit &amp; <span class="script-accent">reserve</span>
+      </h2>
+      <p style="margin:0 0 10px; color:var(--muted);">
+        Street Address Line 1, District / Landmark<br />
+        City, Nigeria
+      </p>
+      <p style="margin:0 0 18px; font-size:0.9rem;">
+        <strong>Kitchen Hours:</strong> Mon 11AM – 10PM &bull; Tue – Sun 10AM – 10PM
+      </p>
+      <a href="/menu" class="btn btn-primary">Order Now</a>
+    </div>
+
+    <div class="card" style="padding:0; overflow:hidden; min-height:260px;">
+      <iframe
+        title="Fill ur belly location map"
+        src="https://maps.google.com/maps?q=Abuja%20Nigeria&z=13&output=embed"
+        width="100%"
+        height="280"
+        style="border:0; display:block;"
+        loading="lazy"
+      ></iframe>
+    </div>
   </div>
 </section>
 

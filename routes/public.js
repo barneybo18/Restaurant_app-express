@@ -83,17 +83,56 @@ async function getDefaultCombos(itemIds) {
   return map
 }
 
-// Home page
+// Home page (mirrors apps/web/app/page.tsx exactly)
+const CATEGORY_PREVIEW_DISH = {
+  staples: "/dishes/topdown/jollof-rice.webp",
+  swallows: "/dishes/topdown/pounded-yam-egusi.webp",
+  soups: "/dishes/topdown/efo-riro.webp",
+  grills: "/dishes/topdown/suya.webp",
+  snacks: "/dishes/topdown/puff-puff.webp",
+  sides: "/dishes/topdown/fried-plantain.webp",
+  drinks: "/dishes/topdown/zobo.webp",
+  desserts: "/dishes/topdown/banana-cake.webp",
+}
+
+const TESTIMONIALS = [
+  {
+    quote: "Amazing food, beautiful ambience and top notch service. Truly a favourite spot.",
+    name: "Tunde A.",
+    note: "(Sample Review)",
+  },
+  {
+    quote: "Great place to unwind with friends. The food, drinks and atmosphere are always on point.",
+    name: "Ini E.",
+    note: "(Sample Review)",
+  },
+  {
+    quote: "Fresh dishes, generous portions and fast service every single time.",
+    name: "Kemi R.",
+    note: "(Sample Review)",
+  },
+]
+
 router.get("/", async (_req, res, next) => {
   try {
     const categories = await sql`
-      SELECT id, slug, name, sort_order
-      FROM category
-      WHERE is_active = true
-      ORDER BY sort_order ASC
+      SELECT
+        c.id,
+        c.slug,
+        c.name,
+        c.sort_order,
+        COUNT(m.id)::int AS item_count
+      FROM category c
+      LEFT JOIN menu_item m
+        ON m.category_id = c.id
+        AND m.is_available = true
+        AND m.archived_at IS NULL
+      WHERE c.is_active = true
+      GROUP BY c.id
+      ORDER BY c.sort_order ASC
     `
 
-    const featured = await sql`
+    const rawItems = await sql`
       SELECT
         m.id,
         m.slug,
@@ -102,6 +141,7 @@ router.get("/", async (_req, res, next) => {
         m.price_kobo,
         m.spice_level,
         c.name AS category_name,
+        c.slug AS category_slug,
         (
           SELECT img.url
           FROM menu_item_image img
@@ -113,11 +153,10 @@ router.get("/", async (_req, res, next) => {
       JOIN category c ON c.id = m.category_id
       WHERE m.is_available = true AND m.archived_at IS NULL
       ORDER BY m.is_featured DESC, m.sort_order ASC
-      LIMIT 12
     `
 
-    const combos = await getDefaultCombos(featured.map((d) => d.id))
-    const enriched = featured.map((d) => {
+    const combos = await getDefaultCombos(rawItems.map((d) => d.id))
+    const enriched = rawItems.map((d) => {
       const c = combos.get(d.id) || { optionIds: [], labels: [], extraKobo: 0 }
       return {
         ...d,
@@ -127,14 +166,30 @@ router.get("/", async (_req, res, next) => {
       }
     })
 
-    const topPicks = enriched.slice(0, 5)
+    const TOP_PICK_SLUGS = [
+      "jollof-rice",
+      "suya",
+      "pounded-yam",
+      "ofada-rice-with-ayamase",
+      "nkwobi",
+    ]
+    const topPicks = TOP_PICK_SLUGS.map((slug) =>
+      enriched.find((item) => item.slug === slug)
+    ).filter(Boolean)
+
+    const enrichedCategories = categories.map((cat) => ({
+      ...cat,
+      previewImg: CATEGORY_PREVIEW_DISH[cat.slug] || "/dishes/topdown/jollof-rice.webp",
+    }))
 
     res.render("index", {
       title: "Authentic Nigerian Food",
       heroSlides: HERO_SLIDES,
-      categories,
-      topPicks,
-      featured: enriched,
+      categories: enrichedCategories,
+      topPicks: topPicks.length > 0 ? topPicks : enriched.slice(0, 5),
+      featured: enriched.slice(0, 12),
+      allItems: enriched,
+      testimonials: TESTIMONIALS,
     })
   } catch (err) {
     next(err)

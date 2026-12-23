@@ -1,4 +1,4 @@
-// Fill ur belly — Vanilla JS Carousels & Scroll Reveals
+// Fill ur belly — Vanilla JS Carousels, Dish Kinds Scroller, Tabs & Scroll Reveals
 (function () {
   // 1. Hero Carousel
   const heroSlides = Array.from(document.querySelectorAll(".hero-slide"))
@@ -11,7 +11,20 @@
     }, 5200)
   }
 
-  // 2. Top Pick Carousel (arrows, dots, touch swipe)
+  // 2. Dish Kinds Horizontal Scroller
+  const kindsScroller = document.querySelector("[data-kinds-scroller]")
+  const kindsPrev = document.querySelector("[data-kinds-prev]")
+  const kindsNext = document.querySelector("[data-kinds-next]")
+  if (kindsScroller && kindsPrev && kindsNext) {
+    kindsPrev.addEventListener("click", () => {
+      kindsScroller.scrollBy({ left: -280, behavior: "smooth" })
+    })
+    kindsNext.addEventListener("click", () => {
+      kindsScroller.scrollBy({ left: 280, behavior: "smooth" })
+    })
+  }
+
+  // 3. Top Pick Carousel (arrows, dots, touch swipe)
   const tpContainer = document.querySelector("[data-top-pick]")
   if (tpContainer) {
     const slides = Array.from(tpContainer.querySelectorAll(".top-pick-slide"))
@@ -68,7 +81,23 @@
     if (slides.length > 0) show(0)
   }
 
-  // 3. Promo Banner Carousel
+  // 4. Menu Preview Category Filter Tabs
+  const tabBtns = Array.from(document.querySelectorAll("[data-cat-tab]"))
+  const previewCards = Array.from(document.querySelectorAll("[data-dish-cat]"))
+  if (tabBtns.length > 0 && previewCards.length > 0) {
+    tabBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.catTab
+        tabBtns.forEach((b) => b.classList.toggle("active", b === btn))
+        previewCards.forEach((card) => {
+          const showCard = target === "all" || card.dataset.dishCat === target
+          card.style.display = showCard ? "" : "none"
+        })
+      })
+    })
+  }
+
+  // 5. Promo Banner Carousel
   const promoSlides = Array.from(document.querySelectorAll(".promo-slide"))
   const promoDots = Array.from(document.querySelectorAll("[data-promo-dot]"))
   if (promoSlides.length > 1) {
@@ -82,7 +111,7 @@
     setInterval(() => showPromo(pIdx + 1), 5000)
   }
 
-  // 4. One-shot IntersectionObserver scroll reveals
+  // 6. One-shot IntersectionObserver scroll reveals
   const reveals = Array.from(document.querySelectorAll(".reveal"))
   if ("IntersectionObserver" in window && reveals.length > 0) {
     const io = new IntersectionObserver(
@@ -94,7 +123,7 @@
           }
         })
       },
-      { threshold: 0.12 }
+      { threshold: 0.1 }
     )
     reveals.forEach((el) => io.observe(el))
   } else {
