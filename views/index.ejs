@@ -48,63 +48,95 @@
   </div>
 </section>
 
-<!-- 3. Our Top Pick Carousel -->
+<!-- 3. Our Top Pick Carousel (Fibonacci 8:5 split + 3 promo cards) -->
 <% if (_topPicks.length > 0) { %>
-  <section id="top-pick" class="band reveal">
-    <div class="top-pick-card" data-top-pick>
-      <div class="top-pick-top">
-        <div class="top-pick-meta">
-          <p class="top-pick-eyebrow">Our top pick</p>
-          <h2 data-tp-title style="margin:2px 0 6px; font-size:clamp(1.6rem, 3vw, 2.2rem);"><%= _topPicks[0].name %></h2>
-          <p data-tp-desc style="margin:0; color:var(--muted); max-width:560px; font-size:0.95rem;"><%= _topPicks[0].description %></p>
-          <p data-tp-combo style="margin:6px 0 0; font-size:0.82rem; font-weight:700; color:var(--green-700);">
-            <%= _topPicks[0].comboLabels && _topPicks[0].comboLabels.length > 0 ? 'Combo: ' + _topPicks[0].comboLabels.join(' · ') : '' %>
-          </p>
-        </div>
-
-        <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
-          <button type="button" class="circle-arrow" data-tp-prev aria-label="Previous pick">&lsaquo;</button>
-          <button type="button" class="circle-arrow" data-tp-next aria-label="Next pick">&rsaquo;</button>
-          <a href="/dish/<%= encodeURIComponent(_topPicks[0].slug) %>" data-tp-details class="btn btn-outline btn-sm" style="color:var(--green-700);">Details &rarr;</a>
-        </div>
-      </div>
-
-      <div class="top-pick-stage">
-        <% _topPicks.forEach((dish, idx) => { %>
-          <div
-            class="top-pick-slide <%= idx === 0 ? 'active' : '' %>"
-            data-id="<%= dish.id %>"
-            data-slug="<%= dish.slug %>"
-            data-name="<%= dish.name %>"
-            data-desc="<%= dish.description %>"
-            data-combo="<%= (dish.comboLabels || []).join(' · ') %>"
-            data-price="<%= formatNaira(dish.comboPriceKobo || dish.price_kobo) %>"
-            data-opt-ids="<%= (dish.comboOptionIds || []).join(',') %>"
-          >
-            <img src="<%= dish.image_url || '/hero/01-the-spread.webp' %>" alt="<%= dish.name %>" />
+  <section id="top-pick" class="band-bleed sun-200 reveal">
+    <div class="container top-pick-split">
+      <div class="top-pick-card" data-top-pick>
+        <div class="top-pick-top">
+          <div class="top-pick-meta">
+            <p class="top-pick-eyebrow">Our top pick</p>
+            <h2 data-tp-title style="margin:2px 0 6px; font-size:clamp(1.6rem, 3vw, 2.2rem);"><%= _topPicks[0].name %></h2>
+            <p data-tp-desc style="margin:0; color:var(--muted); max-width:560px; font-size:0.95rem;"><%= _topPicks[0].description %></p>
+            <p data-tp-combo style="margin:6px 0 0; font-size:0.82rem; font-weight:700; color:var(--green-700);">
+              <%= _topPicks[0].comboLabels && _topPicks[0].comboLabels.length > 0 ? 'Combo: ' + _topPicks[0].comboLabels.join(' · ') : '' %>
+            </p>
           </div>
-        <% }) %>
-      </div>
 
-      <div class="top-pick-bottom">
-        <strong class="price" data-tp-price style="font-size:1.35rem;"><%= formatNaira(_topPicks[0].comboPriceKobo || _topPicks[0].price_kobo) %></strong>
+          <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
+            <button type="button" class="circle-arrow" data-tp-prev aria-label="Previous pick">&lsaquo;</button>
+            <button type="button" class="circle-arrow" data-tp-next aria-label="Next pick">&rsaquo;</button>
+            <a href="/dish/<%= encodeURIComponent(_topPicks[0].slug) %>" data-tp-details class="btn btn-outline btn-sm" style="color:var(--green-700);">Details &rarr;</a>
+          </div>
+        </div>
 
-        <div class="dots">
-          <% _topPicks.forEach((_, idx) => { %>
-            <button type="button" class="dot <%= idx === 0 ? 'active' : '' %>" data-tp-dot aria-label="Pick <%= idx + 1 %>"></button>
+        <div class="top-pick-stage">
+          <% _topPicks.forEach((dish, idx) => { %>
+            <div
+              class="top-pick-slide <%= idx === 0 ? 'active' : '' %>"
+              data-id="<%= dish.id %>"
+              data-slug="<%= dish.slug %>"
+              data-name="<%= dish.name %>"
+              data-desc="<%= dish.description %>"
+              data-combo="<%= (dish.comboLabels || []).join(' · ') %>"
+              data-price="<%= formatNaira(dish.comboPriceKobo || dish.price_kobo) %>"
+              data-opt-ids="<%= (dish.comboOptionIds || []).join(',') %>"
+            >
+              <img src="<%= dish.image_url || '/hero/01-the-spread.webp' %>" alt="<%= dish.name %>" />
+            </div>
           <% }) %>
         </div>
 
-        <form action="/cart/add" method="POST" style="margin:0;">
-          <input type="hidden" name="menuItemId" data-tp-item-id value="<%= _topPicks[0].id %>" />
-          <input type="hidden" name="quantity" value="1" />
-          <div data-tp-options>
-            <% (_topPicks[0].comboOptionIds || []).forEach(oid => { %>
-              <input type="hidden" name="optionIds" value="<%= oid %>" />
+        <div class="top-pick-bottom">
+          <strong class="price" data-tp-price style="font-size:1.35rem;"><%= formatNaira(_topPicks[0].comboPriceKobo || _topPicks[0].price_kobo) %></strong>
+
+          <div class="dots">
+            <% _topPicks.forEach((_, idx) => { %>
+              <button type="button" class="dot <%= idx === 0 ? 'active' : '' %>" data-tp-dot aria-label="Pick <%= idx + 1 %>"></button>
             <% }) %>
           </div>
-          <button type="submit" class="btn btn-primary">Add to cart</button>
-        </form>
+
+          <form action="/cart/add" method="POST" style="margin:0;">
+            <input type="hidden" name="menuItemId" data-tp-item-id value="<%= _topPicks[0].id %>" />
+            <input type="hidden" name="quantity" value="1" />
+            <div data-tp-options>
+              <% (_topPicks[0].comboOptionIds || []).forEach(oid => { %>
+                <input type="hidden" name="optionIds" value="<%= oid %>" />
+              <% }) %>
+            </div>
+            <button type="submit" class="btn btn-primary">Add to cart</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Right 5 cols: 3 Promo Cards (exact match to top-pick.tsx) -->
+      <div class="promo-stack">
+        <a href="/dish/amala" class="promo-mini cream">
+          <div>
+            <h3 style="margin:0 0 4px; font-size:1.25rem;">Amala &amp; Ogbono</h3>
+            <p style="margin:0 0 12px; font-size:0.84rem; color:var(--muted);">Top rated swallow &amp; soup</p>
+            <span class="btn btn-primary btn-sm">Order &rarr;</span>
+          </div>
+          <img src="/dishes/topdown/amala-ogbono.webp" alt="Amala and Ogbono" />
+        </a>
+
+        <a href="/dish/moi-moi" class="promo-mini green">
+          <div>
+            <h3 style="margin:0 0 4px; font-size:1.25rem;">Leaf Moi Moi</h3>
+            <p style="margin:0 0 12px; font-size:0.84rem; opacity:0.85;">Steamed with boiled egg</p>
+            <span class="btn btn-primary btn-sm">Order &rarr;</span>
+          </div>
+          <img src="/dishes/topdown/moi-moi.webp" alt="Leaf Moi Moi" />
+        </a>
+
+        <a href="/dish/bole-roasted-plantain" class="promo-mini yellow">
+          <div>
+            <h3 style="margin:0 0 4px; font-size:1.25rem;">Golden Dodo</h3>
+            <p style="margin:0 0 12px; font-size:0.84rem; opacity:0.85;">Sweet ripe plantain slices</p>
+            <span class="btn btn-green btn-sm">Order &rarr;</span>
+          </div>
+          <img src="/dishes/topdown/fried-plantain.webp" alt="Golden Dodo" />
+        </a>
       </div>
     </div>
   </section>

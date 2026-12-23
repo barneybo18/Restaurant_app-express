@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
-  <header class="site-header">
+  <header class="site-header <%= currentPath === '/' ? 'over-hero' : '' %>" data-site-header>
     <div class="container nav-grid">
       <a href="/" class="logo-stack" aria-label="Fill ur belly">
         <span class="logo-top">
@@ -34,29 +34,28 @@
       <nav class="nav-center" aria-label="Primary navigation">
         <a href="/" class="<%= currentPath === '/' ? 'active' : '' %>">Home</a>
         <a href="/menu" class="<%= currentPath.startsWith('/menu') ? 'active' : '' %>">Menu</a>
-        <% if (user) { %>
-          <a href="/account" class="<%= currentPath === '/account' ? 'active' : '' %>">My Orders</a>
-        <% } %>
+        <a href="/#how-it-works">About</a>
+        <a href="/#visit">Reserve</a>
+        <a href="/#visit">Contact</a>
         <% if (user && (user.role === 'staff' || user.role === 'admin')) { %>
           <a href="/admin" class="<%= currentPath.startsWith('/admin') ? 'active' : '' %>">Admin</a>
         <% } %>
       </nav>
 
       <div class="nav-actions">
+        <a href="/menu" class="icon-btn" aria-label="Search menu" title="Search menu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        </a>
         <a href="/cart" class="icon-btn" aria-label="Cart">
-          <span>Bag</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
           <% if (cartCount > 0) { %>
             <span class="cart-pill-count"><%= cartCount %></span>
           <% } %>
         </a>
-        <% if (user) { %>
-          <form action="/logout" method="POST" style="margin:0;">
-            <button type="submit" class="btn btn-outline btn-sm">Sign Out</button>
-          </form>
-        <% } else { %>
-          <a href="/login" class="btn btn-outline btn-sm">Sign In</a>
-        <% } %>
-        <a href="/menu" class="btn btn-primary btn-sm" style="display:inline-flex;">Order now</a>
+        <a href="<%= user ? '/account' : '/login' %>" class="icon-btn" aria-label="Account">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>
+        </a>
+        <a href="/menu" class="btn btn-primary btn-sm">Order now</a>
       </div>
     </div>
   </header>

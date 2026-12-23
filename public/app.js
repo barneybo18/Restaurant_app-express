@@ -1,5 +1,13 @@
-// Fill ur belly — Vanilla JS Carousels, Dish Kinds Scroller, Tabs & Scroll Reveals
+// Fill ur belly — Vanilla JS Header Scroll, Carousels, Dish Kinds Scroller, Tabs & Scroll Reveals
 (function () {
+  // 0. Header transparent -> cream on scroll (matches SiteHeader.tsx)
+  const siteHeader = document.querySelector("[data-site-header]")
+  if (siteHeader && siteHeader.classList.contains("over-hero")) {
+    const syncHeader = () => siteHeader.classList.toggle("scrolled", window.scrollY > 40)
+    syncHeader()
+    window.addEventListener("scroll", syncHeader, { passive: true })
+  }
+
   // 1. Hero Carousel
   const heroSlides = Array.from(document.querySelectorAll(".hero-slide"))
   if (heroSlides.length > 1) {

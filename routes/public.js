@@ -173,9 +173,21 @@ router.get("/", async (_req, res, next) => {
       "ofada-rice-with-ayamase",
       "nkwobi",
     ]
-    const topPicks = TOP_PICK_SLUGS.map((slug) =>
-      enriched.find((item) => item.slug === slug)
-    ).filter(Boolean)
+    const PICK_CUTOUT_MAP = {
+      "jollof-rice": "/dishes/topdown/top-pick-jollof-chicken.webp",
+      suya: "/dishes/topdown/suya.webp",
+      "pounded-yam": "/dishes/topdown/pounded-yam-egusi.webp",
+      "ofada-rice-with-ayamase": "/dishes/topdown/ofada-ayamase.webp",
+      nkwobi: "/dishes/topdown/nkwobi.webp",
+    }
+    const topPicks = TOP_PICK_SLUGS.map((slug) => {
+      const found = enriched.find((item) => item.slug === slug)
+      if (!found) return null
+      return {
+        ...found,
+        image_url: PICK_CUTOUT_MAP[slug] || found.image_url,
+      }
+    }).filter(Boolean)
 
     const enrichedCategories = categories.map((cat) => ({
       ...cat,
