@@ -1,33 +1,72 @@
 <%- include("partials/header") %>
 <%
   const DEFAULT_HERO_SLIDES = [
-    { src: "/hero/01-the-spread.webp", eyebrow: "Authentic Nigerian Kitchen", title: "Smoky, Rich & Made Fresh Daily.", subtitle: "From firewood Jollof to pillowy Pounded Yam and sizzling Suya — delivered hot to your door." },
-    { src: "/hero/02-rice-and-grains.webp", eyebrow: "Rice & Grains", title: "Party Jollof Done the Right Way.", subtitle: "Rich tomato-pepper reduction, sweet fried plantain, and perfectly spiced proteins." },
-    { src: "/hero/03-swallows-and-soups.webp", eyebrow: "Swallows & Soups", title: "Smooth Swallows, Hearty Soups.", subtitle: "Egusi, Efo Riro, and Ogbono served steaming with your choice of swallow." },
-    { src: "/hero/04-grills-and-suya.webp", eyebrow: "From the Grill", title: "Flame-Grilled Suya & Nkwobi.", subtitle: "Dusted in house yaji spice with crisp red onions and fresh utazi." },
-    { src: "/hero/05-small-chops.webp", eyebrow: "Small Chops", title: "Crispy Classics for Every Table.", subtitle: "Golden puff-puff, meat pies, samosas, and spring rolls made fresh per order." },
-    { src: "/hero/06-drinks-and-sweets.webp", eyebrow: "Chilled Drinks", title: "Zobo, Chapman & Cool Refreshes.", subtitle: "House-brewed chilled drinks to pair with every spicy bite." },
+    { src: "/hero/01-the-spread.webp", kicker: "Welcome", headlineBefore: "Real Nigerian food, ", scriptWord: "delivered", headlineAfter: " fresh", subtitle: "Party jollof, smoky suya, slow-simmered soups, and warm small chops", ctaLabel: "Order now", ctaHref: "/menu" },
+    { src: "/hero/02-rice-and-grains.webp", kicker: "Rice and grains", headlineBefore: "Smoky jollof, ", scriptWord: "party-style", headlineAfter: "", subtitle: "Long-grain jollof, fried rice, plantain rice, and ofada ayamase", ctaLabel: "Order rice", ctaHref: "/menu?category=staples" },
+    { src: "/hero/03-swallows-and-soups.webp", kicker: "Swallows and soups", headlineBefore: "Soups made ", scriptWord: "slow", headlineAfter: "", subtitle: "Pounded yam, eba, and amala with egusi, ogbono, okro, and efo riro", ctaLabel: "Order soups", ctaHref: "/menu?category=soups" },
+    { src: "/hero/04-grills-and-suya.webp", kicker: "Grills and suya", headlineBefore: "Fire, pepper and ", scriptWord: "yaji", headlineAfter: "", subtitle: "Char-grilled beef suya, nkwobi, kilishi, roasted yam, and bole", ctaLabel: "Order grills", ctaHref: "/menu?category=grills" },
+    { src: "/hero/05-small-chops.webp", kicker: "Small chops", headlineBefore: "Little bites, ", scriptWord: "big", headlineAfter: " flavor", subtitle: "Golden puff puff, crisp akara, meat pies, samosas, and moi moi", ctaLabel: "Order snacks", ctaHref: "/menu?category=snacks" },
+    { src: "/hero/06-drinks-and-sweets.webp", kicker: "Drinks and sweets", headlineBefore: "Cool drinks, ", scriptWord: "sweet", headlineAfter: " endings", subtitle: "Chilled zobo, citrus chapman, kunu, palm wine, and fruit salad", ctaLabel: "Order drinks", ctaHref: "/menu?category=drinks" },
   ];
-  const _heroSlides = (typeof heroSlides !== "undefined" && heroSlides.length > 0) ? heroSlides : DEFAULT_HERO_SLIDES;
+  const _heroSlides = (typeof heroSlides !== "undefined" && heroSlides.length > 0 && heroSlides[0].kicker) ? heroSlides : DEFAULT_HERO_SLIDES;
   const _categories = typeof categories !== "undefined" ? categories : [];
   const _topPicks = typeof topPicks !== "undefined" ? topPicks : [];
   const _featured = typeof featured !== "undefined" ? featured : [];
   const _testimonials = typeof testimonials !== "undefined" ? testimonials : [];
 %>
 
-<!-- 1. Hero Carousel -->
-<section class="hero-shell" aria-label="Featured dishes showcase">
-  <% _heroSlides.forEach((slide, idx) => { %>
-    <div class="hero-slide <%= idx === 0 ? 'active' : '' %>">
-      <img src="<%= slide.src %>" alt="<%= slide.title %>" />
-      <div class="hero-scrim">
-        <span class="badge badge-yellow" style="width:fit-content;"><%= slide.eyebrow %></span>
-        <h1><%= slide.title %></h1>
-        <p><%= slide.subtitle %></p>
-      </div>
+<!-- 1. Contained Rounded Hero Carousel (exact match to apps/web HeroCarousel) -->
+<section class="hero-outer" id="top" aria-label="Featured Nigerian food platters" data-hero-carousel>
+  <div class="hero-container">
+    <div class="hero-frame">
+      <% _heroSlides.forEach((slide, idx) => { %>
+        <div class="hero-slide <%= idx === 0 ? 'active' : '' %>" data-hero-slide>
+          <img src="<%= slide.src %>" alt="<%= slide.kicker %>" />
+          <div class="hero-scrim-v2"></div>
+          <div class="hero-overlay">
+            <div class="hero-copy-row">
+              <div class="hero-copy">
+                <p class="hero-kicker"><%= slide.kicker %></p>
+                <h1 class="hero-headline">
+                  <%= slide.headlineBefore %><span class="hero-script"><%= slide.scriptWord %></span><%= slide.headlineAfter || '' %>
+                </h1>
+                <p class="hero-subtitle"><%= slide.subtitle %></p>
+              </div>
+              <div class="hero-ctas">
+                <a href="<%= slide.ctaHref || '/menu' %>" class="btn btn-primary hero-cta-primary"><%= slide.ctaLabel || 'Order now' %> &rarr;</a>
+                <a href="/menu" class="btn hero-cta-ghost">See full menu</a>
+              </div>
+            </div>
+
+            <div class="hero-controls">
+              <div class="hero-dots" role="tablist" aria-label="Choose a platter">
+                <% _heroSlides.forEach((dSlide, dIdx) => { %>
+                  <button
+                    type="button"
+                    class="hero-dot-btn"
+                    data-hero-dot="<%= dIdx %>"
+                    aria-label="Slide <%= dIdx + 1 %>: <%= dSlide.kicker %>"
+                  >
+                    <span class="hero-dot-bar <%= dIdx === idx ? 'active' : '' %>"></span>
+                  </button>
+                <% }) %>
+              </div>
+              <span class="hero-hours">Open Daily 10AM&ndash;10PM &middot; Pickup &amp; Delivery</span>
+            </div>
+          </div>
+        </div>
+      <% }) %>
     </div>
-  <% }) %>
-  <a href="#dish-kinds" class="hero-scroll-cue">Scroll to explore &darr;</a>
+
+    <!-- Centered tomato/pepper scroll indicator -->
+    <div class="scroll-pill-wrap">
+      <a href="#dish-kinds" class="scroll-pill">
+        <img src="/ingredients/plum-tomato-half.webp" alt="" width="28" height="28" aria-hidden="true" />
+        <span>Scroll to explore</span>
+        <span class="scroll-arrow">&darr;</span>
+      </a>
+    </div>
+  </div>
 </section>
 
 <!-- 2. Dish Kinds (circular cutouts horizontal scroller) -->

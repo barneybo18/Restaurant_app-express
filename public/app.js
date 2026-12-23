@@ -8,15 +8,39 @@
     window.addEventListener("scroll", syncHeader, { passive: true })
   }
 
-  // 1. Hero Carousel
-  const heroSlides = Array.from(document.querySelectorAll(".hero-slide"))
+  // 1. Hero Carousel (dots, pause-on-hover, touch swipe)
+  const heroRoot = document.querySelector("[data-hero-carousel]")
+  const heroSlides = Array.from(document.querySelectorAll("[data-hero-slide]"))
   if (heroSlides.length > 1) {
     let heroIdx = 0
+    let heroPaused = false
+    function showHero(n) {
+      heroIdx = (n + heroSlides.length) % heroSlides.length
+      heroSlides.forEach((s, i) => {
+        s.classList.toggle("active", i === heroIdx)
+        s.querySelectorAll(".hero-dot-bar").forEach((bar, bIdx) => {
+          bar.classList.toggle("active", bIdx === heroIdx)
+        })
+      })
+    }
+    document.querySelectorAll("[data-hero-dot]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        showHero(Number(btn.dataset.heroDot) || 0)
+      })
+    })
+    if (heroRoot) {
+      heroRoot.addEventListener("mouseenter", () => { heroPaused = true })
+      heroRoot.addEventListener("mouseleave", () => { heroPaused = false })
+      let startX = 0
+      heroRoot.addEventListener("touchstart", (e) => { startX = e.changedTouches[0].screenX }, { passive: true })
+      heroRoot.addEventListener("touchend", (e) => {
+        const diff = e.changedTouches[0].screenX - startX
+        if (Math.abs(diff) > 45) showHero(diff < 0 ? heroIdx + 1 : heroIdx - 1)
+      }, { passive: true })
+    }
     setInterval(() => {
-      heroSlides[heroIdx].classList.remove("active")
-      heroIdx = (heroIdx + 1) % heroSlides.length
-      heroSlides[heroIdx].classList.add("active")
-    }, 5200)
+      if (!heroPaused) showHero(heroIdx + 1)
+    }, 6500)
   }
 
   // 2. Dish Kinds Horizontal Scroller

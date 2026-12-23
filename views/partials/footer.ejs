@@ -1,7 +1,7 @@
   </main>
 
   <footer class="site-footer">
-    <div class="container" style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:24px;">
+    <div class="container footer-grid">
       <div>
         <span class="logo-stack" aria-label="Fill ur belly">
           <span class="logo-top light">
@@ -13,13 +13,43 @@
           </span>
           <span class="logo-bottom light">ur belly</span>
         </span>
-        <p style="margin:10px 0 0; opacity:0.85; max-width:340px;">
-          Fresh Nigerian staples, swallows, soups, suya &amp; chilled drinks delivered fast with OTP handover security.
-        </p>
+        <p class="font-script" style="margin:14px 0 4px; font-size:1.3rem; color:var(--yellow-500);">Fresh Nigerian Food, Delivered</p>
+        <p style="margin:0; font-size:0.84rem; opacity:0.8;">Authentic Dishes. Fast Ordering. Warm Hospitality.</p>
       </div>
-      <div style="opacity:0.85; font-size:0.86rem;">
-        <p style="margin:0 0 6px; font-weight:700; color:#f8c90d;">Node.js &bull; Express.js &bull; EJS</p>
-        <p style="margin:0;">PostgreSQL (Neon) &bull; Flutterwave v3</p>
+
+      <div>
+        <h3 class="footer-heading">Quick links</h3>
+        <ul class="footer-links">
+          <li><a href="/">Home</a></li>
+          <li><a href="/menu">Menu</a></li>
+          <li><a href="/#how-it-works">About</a></li>
+          <li><a href="/#visit">Reserve</a></li>
+          <li><a href="/#visit">Contact</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="footer-heading">Opening hours</h3>
+        <p style="margin:0 0 4px; font-weight:700; color:#fff; font-size:0.84rem;">Kitchen</p>
+        <p style="margin:0; font-size:0.84rem; opacity:0.8;">Mon: 11AM &ndash; 10PM</p>
+        <p style="margin:2px 0 0; font-size:0.84rem; opacity:0.8;">Tue &ndash; Sun: 10AM &ndash; 10PM</p>
+      </div>
+
+      <div>
+        <h3 class="footer-heading">Follow us</h3>
+        <div style="display:flex; gap:10px; margin-bottom:12px;">
+          <a href="https://instagram.com" target="_blank" rel="noreferrer noopener" class="social-circle" aria-label="Instagram">IG</a>
+          <a href="https://facebook.com" target="_blank" rel="noreferrer noopener" class="social-circle" aria-label="Facebook">FB</a>
+          <a href="https://tiktok.com" target="_blank" rel="noreferrer noopener" class="social-circle" aria-label="TikTok">TT</a>
+        </div>
+        <p style="margin:0; font-size:0.84rem; opacity:0.75;">@restaurantbrand</p>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div class="container" style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+        <span>&copy; <%= new Date().getFullYear() %> <%= brandName %>. All Rights Reserved.</span>
+        <span>Pickup &middot; Delivery &middot; Dine-in</span>
       </div>
     </div>
   </footer>
