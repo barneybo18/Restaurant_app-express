@@ -95,7 +95,8 @@ img { max-width: 100%; display: block; }
 }
 .site-header.over-hero:not(.scrolled) .logo-top { color: #fff; }
 .site-header.over-hero:not(.scrolled) .logo-bottom { color: var(--yellow-500); }
-.site-header.over-hero:not(.scrolled) .nav-center a:hover { color: var(--yellow-500); }
+.site-header.over-hero:not(.scrolled) .nav-center a:hover,
+.site-header.over-hero:not(.scrolled) .nav-center a.active { color: var(--yellow-500); }
 .site-header.over-hero:not(.scrolled) .icon-btn {
   background: rgba(0, 0, 0, 0.25);
   border-color: rgba(255, 255, 255, 0.35);

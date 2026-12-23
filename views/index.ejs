@@ -1,6 +1,14 @@
 <%- include("partials/header") %>
 <%
-  const _heroSlides = typeof heroSlides !== "undefined" ? heroSlides : [];
+  const DEFAULT_HERO_SLIDES = [
+    { src: "/hero/01-the-spread.webp", eyebrow: "Authentic Nigerian Kitchen", title: "Smoky, Rich & Made Fresh Daily.", subtitle: "From firewood Jollof to pillowy Pounded Yam and sizzling Suya — delivered hot to your door." },
+    { src: "/hero/02-rice-and-grains.webp", eyebrow: "Rice & Grains", title: "Party Jollof Done the Right Way.", subtitle: "Rich tomato-pepper reduction, sweet fried plantain, and perfectly spiced proteins." },
+    { src: "/hero/03-swallows-and-soups.webp", eyebrow: "Swallows & Soups", title: "Smooth Swallows, Hearty Soups.", subtitle: "Egusi, Efo Riro, and Ogbono served steaming with your choice of swallow." },
+    { src: "/hero/04-grills-and-suya.webp", eyebrow: "From the Grill", title: "Flame-Grilled Suya & Nkwobi.", subtitle: "Dusted in house yaji spice with crisp red onions and fresh utazi." },
+    { src: "/hero/05-small-chops.webp", eyebrow: "Small Chops", title: "Crispy Classics for Every Table.", subtitle: "Golden puff-puff, meat pies, samosas, and spring rolls made fresh per order." },
+    { src: "/hero/06-drinks-and-sweets.webp", eyebrow: "Chilled Drinks", title: "Zobo, Chapman & Cool Refreshes.", subtitle: "House-brewed chilled drinks to pair with every spicy bite." },
+  ];
+  const _heroSlides = (typeof heroSlides !== "undefined" && heroSlides.length > 0) ? heroSlides : DEFAULT_HERO_SLIDES;
   const _categories = typeof categories !== "undefined" ? categories : [];
   const _topPicks = typeof topPicks !== "undefined" ? topPicks : [];
   const _featured = typeof featured !== "undefined" ? featured : [];
@@ -23,7 +31,8 @@
 </section>
 
 <!-- 2. Dish Kinds (circular cutouts horizontal scroller) -->
-<section id="dish-kinds" class="band band-sun-100 reveal">
+<section id="dish-kinds" class="band-bleed sun-100 reveal">
+  <div class="container">
   <div class="section-header">
     <div>
       <p class="eyebrow">Categories</p>
@@ -45,6 +54,7 @@
         <p class="kind-count"><%= cat.item_count || 0 %> <%= (cat.item_count === 1) ? 'dish' : 'dishes' %></p>
       </a>
     <% }) %>
+  </div>
   </div>
 </section>
 
